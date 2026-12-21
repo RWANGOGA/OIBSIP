@@ -18,8 +18,9 @@ public class CalculatorEngineTest {
     @Test
     public void subtraction() {
         CalculatorEngine e = new CalculatorEngine();
-        e.inputDigit('10');
-        e.inputOperator("−");
+        e.inputDigit('1');
+        e.inputDigit('0');
+        e.inputOperator("-");
         e.inputDigit('4');
         assertEquals("6", e.evaluate());
     }
@@ -28,7 +29,7 @@ public class CalculatorEngineTest {
     public void multiplication() {
         CalculatorEngine e = new CalculatorEngine();
         e.inputDigit('6');
-        e.inputOperator("×");
+        e.inputOperator("*");
         e.inputDigit('7');
         assertEquals("42", e.evaluate());
     }
@@ -36,8 +37,10 @@ public class CalculatorEngineTest {
     @Test
     public void division() {
         CalculatorEngine e = new CalculatorEngine();
-        e.inputDigit('100');
-        e.inputOperator("÷");
+        e.inputDigit('1');
+        e.inputDigit('0');
+        e.inputDigit('0');
+        e.inputOperator("/");
         e.inputDigit('4');
         assertEquals("25", e.evaluate());
     }
@@ -45,8 +48,9 @@ public class CalculatorEngineTest {
     @Test
     public void divideByZeroReturnsError() {
         CalculatorEngine e = new CalculatorEngine();
-        e.inputDigit('10');
-        e.inputOperator("÷");
+        e.inputDigit('1');
+        e.inputDigit('0');
+        e.inputOperator("/");
         e.inputDigit('0');
         assertEquals("Error", e.evaluate());
     }
@@ -57,7 +61,7 @@ public class CalculatorEngineTest {
         e.inputDigit('2');
         e.inputOperator("+");
         e.inputDigit('3');
-        e.inputOperator("×");
+        e.inputOperator("*");
         e.inputDigit('4');
         assertEquals("14", e.evaluate()); // 2 + 12 = 14
     }
@@ -105,9 +109,9 @@ public class CalculatorEngineTest {
         e.inputDigit('1');
         e.inputOperator("+");
         e.inputDigit('2');
-        e.inputOperator("−");
+        e.inputOperator("-");
         e.inputDigit('3');
-        e.inputOperator("×");
+        e.inputOperator("*");
         e.inputDigit('2');
         assertEquals("-3", e.evaluate()); // 1 + 2 - 6 = -3
     }
