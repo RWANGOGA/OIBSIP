@@ -35,10 +35,9 @@ cd ../web && python3 -m http.server 8083   # open http://localhost:8083
 ```
 
 ## Screenshots
-Web version (captured from the running app at `http://localhost:8083`):
-- `screenshots/01-converter.png` — converter view (category, From/To, value, result)
-
-Add Android emulator/device captures here if needed.
+Images live in `screenshots/`:
+- `01-converter.png` — web converter view (`http://localhost:8083`)
+- `02-android-unit-converter.png` — Android placeholder (replace with an emulator/device capture)
 
 ## Notes
 The host emulator could not boot, so the APK was build-verified (tests passing) but not
