@@ -33,8 +33,10 @@ cd ../web && python3 -m http.server 8081   # open http://localhost:8081
 
 ## Screenshots
 Images live in `screenshots/`:
-- `01-stopwatch.png` — web stopwatch view (`http://localhost:8081`)
-- `02-android-stopwatch.png` — Android placeholder (replace with an emulator/device capture)
+- `01-stopwatch.png` — web stopwatch (idle)
+- `02-running-lap.png` — web stopwatch running with a lap
+- `02-android-stopwatch.png` — Android placeholder
+- `03-android-stopwatch-laps.png` — Android placeholder (laps)
 
 ## Notes
 The host emulator could not boot, so the APK was build-verified but not installed here.

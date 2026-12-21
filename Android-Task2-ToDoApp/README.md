@@ -40,9 +40,13 @@ cd ../web && python3 server.py   # serves the app + /api/* JSON API (data in tod
 
 ## Screenshots
 Images live in `screenshots/`:
-- `01-tasks.png` — web task list (`http://localhost:8082`)
-- `02-calendar.png` — web calendar view (`http://localhost:8082`)
-- `03-android-todo.png` — Android placeholder (replace with an emulator/device capture)
+- `01-tasks.png` — web task list
+- `02-calendar.png` — web calendar
+- `03-add-task-form.png` — web add-task form
+- `04-history.png` — web history
+- `05-profile.png` — web profile
+- `03-android-todo.png` — Android placeholder
+- `04-android-todo-profile.png` — Android placeholder (profile)
 
 ## Notes
 The host emulator could not boot, so the APK was build-verified (tests passing) but not

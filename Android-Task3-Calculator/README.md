@@ -34,8 +34,10 @@ cd ../web && python3 -m http.server 8080   # open http://localhost:8080
 
 ## Screenshots
 Images live in `screenshots/`:
-- `01-calculator.png` — web calculator view (`http://localhost:8080`)
-- `02-android-calculator.png` — Android placeholder (replace with an emulator/device capture)
+- `01-calculator.png` — web calculator (basic)
+- `02-scientific-sqrt.png` — web calculator in SCI mode (√16 = 4)
+- `02-android-calculator.png` — Android placeholder
+- `03-android-calculator-sci.png` — Android placeholder (scientific grid)
 
 ## Notes
 The host emulator could not boot, so the APK was build-verified but not installed here.
