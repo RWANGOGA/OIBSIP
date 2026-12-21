@@ -34,6 +34,12 @@ OIBSIP/ (this repo root)
 
 ## Projects
 
+### Task index (per-task links)
+- [Task 1 · Unit Converter](Android-Task1-UnitConverter/README.md) — android + web + [screenshots](Android-Task1-UnitConverter/screenshots/)
+- [Task 2 · To-Do App with Login](Android-Task2-ToDoApp/README.md) — android + web + [screenshots](Android-Task2-ToDoApp/screenshots/)
+- [Task 3 · Calculator](Android-Task3-Calculator/README.md) — android + web + [screenshots](Android-Task3-Calculator/screenshots/)
+- [Task 5 · Stopwatch](Android-Task5-Stopwatch/README.md) — android + web + [screenshots](Android-Task5-Stopwatch/screenshots/)
+
 ### Android (Java + XML, Gradle) — Android App Development track (4 of 5 tasks)
 - **Task 1 · Unit Converter** (`Android-Task1-UnitConverter/android`) — converts across
   length, mass/weight, volume, area, temperature, time, speed, data, and money.

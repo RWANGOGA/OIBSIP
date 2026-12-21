@@ -33,7 +33,10 @@ cd ../web && python3 -m http.server 8080   # open http://localhost:8080
 ```
 
 ## Screenshots
-See `screenshots/` (add emulator/device captures here).
+Web version (captured from the running app at `http://localhost:8080`):
+- `screenshots/01-calculator.png` — calculator view
+
+Add Android emulator/device captures here if needed.
 
 ## Notes
 The host emulator could not boot, so the APK was build-verified but not installed here.

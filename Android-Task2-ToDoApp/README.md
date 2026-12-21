@@ -39,7 +39,11 @@ cd ../web && python3 server.py   # serves the app + /api/* JSON API (data in tod
 ```
 
 ## Screenshots
-See `screenshots/` (add emulator/device captures here).
+Web version (captured from the running app at `http://localhost:8082`):
+- `screenshots/01-tasks.png` — task list (tasks added)
+- `screenshots/02-calendar.png` — calendar view
+
+Add Android emulator/device captures here if needed.
 
 ## Notes
 The host emulator could not boot, so the APK was build-verified (tests passing) but not

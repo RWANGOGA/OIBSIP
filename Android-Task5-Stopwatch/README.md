@@ -32,7 +32,10 @@ cd ../web && python3 -m http.server 8081   # open http://localhost:8081
 ```
 
 ## Screenshots
-See `screenshots/` (add emulator/device captures here).
+Web version (captured from the running app at `http://localhost:8081`):
+- `screenshots/01-stopwatch.png` — stopwatch view
+
+Add Android emulator/device captures here if needed.
 
 ## Notes
 The host emulator could not boot, so the APK was build-verified but not installed here.
