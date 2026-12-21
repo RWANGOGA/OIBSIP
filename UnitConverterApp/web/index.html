@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit Converter</title>
+<link rel="icon" href="https://api.dicebear.com/7x/identicon/svg?seed=unit-converter&backgroundColor=b6e3f4">
+<style>
+  :root {
+    --bg: #F2F3F7; --surface: #ffffff; --surface-2: #F5F6FA; --primary: #6200EE; --primary-dark: #3700B3;
+    --text: #1D1D1F; --muted: #6E6E73; --border: #D1D1D6; --border-soft: #E5E5EA;
+    --success: #1E7B34; --sidebar: #1E1E24; --sidebar-2: #2C2C34; --sidebar-text: #C7C7CC; --sidebar-sub: #98989F;
+    --radius: 14px; --radius-sm: 10px; --shadow-sm: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 6px 24px rgba(0,0,0,0.14);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 15px; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* App shell */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar { width: 256px; background: var(--sidebar); color: var(--sidebar-text); display: flex; flex-direction: column; padding: 16px 12px; position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; transition: transform .25s ease; }
+  .sidebar .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .sidebar .brand img { width: 30px; height: 30px; border-radius: 8px; }
+  .sidebar .brand span { font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
+  .sidebar .section { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--sidebar-sub); margin: 14px 10px 6px; font-weight: 700; }
+  .sidebar nav button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: none; color: var(--sidebar-text); padding: 10px 12px; border-radius: var(--radius-sm); font-size: 14.5px; cursor: pointer; margin-bottom: 2px; transition: background .12s, color .12s; }
+  .sidebar nav button:hover { background: var(--sidebar-2); color: #fff; }
+  .sidebar nav button.active { background: var(--primary); color: #fff; }
+  .sidebar nav button .icon { width: 20px; height: 20px; flex-shrink: 0; }
+  .sidebar .sidebar-foot { margin-top: auto; padding: 12px; border-radius: 12px; background: var(--sidebar-2); font-size: 12px; color: var(--sidebar-sub); line-height: 1.4; border: 1px solid rgba(255,255,255,0.06); }
+  .sidebar .sidebar-foot b { color: #fff; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 35; }
+
+  .main { flex: 1; margin-left: 256px; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: rgba(255,255,255,0.86); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--border-soft); position: sticky; top: 0; z-index: 20; }
+  .topbar .title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; flex: 1; }
+  .icon-btn { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; color: var(--text); }
+  .icon-btn:hover { background: var(--border-soft); }
+  .menu-btn { display: none; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px; font-size: 18px; }
+
+  /* Standard dropdowns */
+  select { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; font-family: inherit; background: var(--surface-2); color: var(--text); cursor: pointer; }
+  select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(98,0,238,0.14); background: #fff; }
+
+  .content { padding: 24px; max-width: 760px; width: 100%; margin: 0 auto; }
+
+  /* Category view (only one visible at a time) */
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn .22s ease; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(6px);} to { opacity:1; transform: none;} }
+
+  .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft); padding: 22px; }
+  .view-header { margin-bottom: 18px; }
+  .view-header h2 { margin: 0 0 4px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+  .view-header .sub { color: var(--muted); font-size: 14px; }
+  .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .row > div { flex: 1 1 170px; display: flex; flex-direction: column; }
+  .row > .swap-wrap { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; }
+  label { font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  input { width: 100%; padding: 13px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 16px; background: var(--surface-2); font-family: inherit; color: var(--text); }
+  input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(98,0,238,0.14); background: #fff; }
+  .swap { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--primary); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+  .swap:hover { opacity: .92; }
+  .result { margin-top: 22px; padding: 20px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border-soft); text-align: right; }
+  .result .value { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; word-break: break-word; }
+  .result .unit { color: var(--muted); font-size: 18px; font-weight: 600; }
+  .result .ref { margin-top: 8px; color: var(--muted); font-size: 14px; text-align: right; }
+  .result .actions { margin-top: 14px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .btn-sm { padding: 9px 16px; font-size: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 600; color: var(--text); }
+  .btn-sm:hover { background: var(--surface-2); }
+  .btn-sm.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-sm.primary:hover { opacity: .92; }
+
+  /* Units reference table */
+  .ref-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+  .ref-table th, .ref-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border-soft); }
+  .ref-table th { color: var(--muted); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .ref-table td:last-child, .ref-table th:last-child { text-align: right; }
+
+  .note { margin-top: 16px; color: var(--muted); font-size: 12px; text-align: center; }
+
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); box-shadow: 0 0 24px rgba(0,0,0,0.35); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .menu-btn { display: inline-flex; }
+    .content { padding: 16px; }
+    .topbar { padding: 12px 16px; }
+    .result .value { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<div id="appView" class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img src="https://api.dicebear.com/7x/identicon/svg?seed=unit-converter&backgroundColor=b6e3f4" alt="Unit Converter logo">
+      <span>Unit Converter</span>
+    </div>
+    <div class="section">Convert</div>
+    <nav id="sideNav">
+      <button data-cat="LENGTH" class="active"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="8" x2="21" y2="8"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="16" x2="21" y2="16"></line></svg>Length</button>
+      <button data-cat="MASS"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>Mass / Weight</button>
+      <button data-cat="VOLUME"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10c0-2.21 1.35-4 3-4s3 1.79 3 4v5h-6z"></path><path d="M7 18c0-2.21 1.35-4 3-4s3 1.79 3 4v1h-6z"></path></svg>Volume</button>
+      <button data-cat="AREA"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="3" x2="9" y2="21"></line></svg>Area</button>
+      <button data-cat="TEMPERATURE"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4 4 0 0 0-5.365 2.046l-1.246 2.345a1 1 0 0 0 1.604 1.16l2.252-1.233a1 1 0 0 1 1.604-1.16l2.252-1.233a1 1 0 0 0 1.604-1.16l1.246-2.345a4 4 0 0 0-5.365-2.046z"></path></svg>Temperature</button>
+      <button data-cat="TIME"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 18 16 14"></polyline></svg>Time</button>
+      <button data-cat="SPEED"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 18v-6c0-3.87-3.13-7-7-7H8c-3.87 0-7 3.13-7 7v6c0 3.87 3.13 7 7 7h6c3.87 0 7-3.13 7-7z"></path><line x1="16" y1="12" x2="16" y2="16"></line><line x1="16" y1="12" x2="20" y2="8"></line></svg>Speed</button>
+      <button data-cat="DATA"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M10 12h4"></path></svg>Data</button>
+      <button data-cat="MONEY"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>Money</button>
+    </nav>
+    <div class="sidebar-foot">
+      <b>Tip</b> — Temperature uses offset formulas. Data separates SI (kB/MB/GB) from binary (KiB/MiB/GiB). Money uses a fixed reference table (not live).
+    </div>
+  </aside>
+  <div class="overlay hidden" id="overlay"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <span class="title">Unit Converter</span>
+      <span style="flex:1"></span>
+      <select id="precision" class="select-standard">
+        <option value="6">Precision: up to 6 decimals</option>
+        <option value="10">Precision: up to 10 decimals</option>
+        <option value="0">Integers</option>
+      </select>
+      <select id="viewMode" class="select-standard">
+        <option value="convert">Converter</option>
+        <option value="reference">Units table (current category)</option>
+      </select>
+    </header>
+    <div class="content" id="content">
+
+      <!-- Each category is its own view; only one is visible at a time -->
+      <div class="view active" id="view-LENGTH">
+        <div class="view-header"><h2>Length</h2><div class="sub">Convert length units.</div></div>
+        <div class="card">
+          <div class="row">
+            <div><label for="unitFrom-LENGTH">From</label><select id="unitFrom-LENGTH"></select></div>
+            <div><label for="unitTo-LENGTH">To</label><select id="unitTo-LENGTH"></select></div>
+            <div class="swap-wrap"><button class="swap" id="swap-LENGTH" title="Swap units">⇄</button></div>
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <div style="flex:1 1 260px;"><label for="value-LENGTH">Value</label><input id="value-LENGTH" type="number" step="any" value="1"></div>
+            <div style="flex:1 1 260px;"><label>&nbsp;</label><div class="muted" id="unitInfo-LENGTH" style="padding:13px 2px;font-size:14px;"></div></div>
+          </div>
+          <div class="result">
+            <div class="value" id="result-LENGTH"></div> <span class="unit" id="resultUnit-LENGTH"></span>
+            <div class="ref" id="ref-LENGTH"></div>
+            <div class="actions"><button class="btn-sm" id="copy-LENGTH">Copy result</button><button class="btn-sm primary" id="swap2-LENGTH">Swap</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-MASS">
+        <div class="view-header"><h2>Mass / Weight</h2><div class="sub">Convert mass units.</div></div>
+        <div class="card">
+          <div class="row">
+            <div><label for="unitFrom-MASS">From</label><select id="unitFrom-MASS"></select></div>
+            <div><label for="unitTo-MASS">To</label><select id="unitTo-MASS"></select></div>
+            <div class="swap-wrap"><button class="swap" id="swap-MASS" title="Swap units">⇄</button></div>
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <div style="flex:1 1 260px;"><label for="value-MASS">Value</label><input id="value-MASS" type="number" step="any" value="1"></div>
+            <div style="flex:1 1 260px;"><label>&nbsp;</label><div class="muted" id="unitInfo-MASS" style="padding:13px 2px;font-size:14px;"></div></div>
+          </div>
+          <div class="result">
+            <div class="value" id="result-MASS"></div> <span class="unit" id="resultUnit-MASS"></span>
+            <div class="ref" id="ref-MASS"></div>
+            <div class="actions"><button class="btn-sm" id="copy-MASS">Copy result</button><button class="btn-sm primary" id="swap2-MASS">Swap</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-VOLUME">
+        <div class="view-header"><h2>Volume</h2><div class="sub">Convert volume units.</div></div>
+        <div class="card">
+          <div class="row">
+            <div><label for="unitFrom-VOLUME">From</label><select id="unitFrom-VOLUME"></select></div>
+            <div><label for="unitTo-VOLUME">To</label><select id="unitTo-VOLUME"></select></div>
+            <div class="swap-wrap"><button class="swap" id="swap-VOLUME" title="Swap units">⇄</button></div>
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <div style="flex:1 1 260px;"><label for="value-VOLUME">Value</label><input id="value-VOLUME" type="number" step="any" value="1"></div>
+            <div style="flex:1 1 260px;"><label>&nbsp;</label><div class="muted" id="unitInfo-VOLUME" style="padding:13px 2px;font-size:14px;"></div></div>
+          </div>
+          <div class="result">
+            <div class="value" id="result-VOLUME"></div> <span class="unit" id="resultUnit-VOLUME"></span>
+            <div class="ref" id="ref-VOLUME"></div>
+            <div class="actions"><button class="btn-sm" id="copy-VOLUME">Copy result</button><button class="btn-sm primary" id="swap2-VOLUME">Swap</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-AREA">
+        <div class="view-header"><h2>Area</h2><div class="sub">Convert area units.</div></div>
+        <div class="card">
+          <div class="row">
+            <div><label for="unitFrom-AREA">From</label><select id="unitFrom-AREA"></select></div>
+            <div><label for="unitTo-AREA">To</label><select id="unitTo-AREA"></select></div>
+            <div class="swap-wrap"><button class="swap" id="swap-AREA" title="Swap units">⇄</button></div>
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <div style="flex:1 1 260px;"><label for="value-AREA">Value</label><input id="value-AREA" type="number" step="any" value="1"></div>
+            <div style="flex:1 1 260px;"><label>&nbsp;</label><div class="muted" id="unitInfo-AREA" style="padding:13px 2px;font-size:14px;"></div></div>
+          </div>
+          <div class="result">
+            <div class="value" id="result-AREA"></div> <span class="unit" id="resultUnit-AREA"></span>
+            <div class="ref" id="ref-AREA"></div>
+            <div class="actions"><button class="btn-sm" id="copy-AREA">Copy result</button><button class="btn-sm primary" id="swap2-AREA">Swap</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-TEMPERATURE">
+        <div class="view-header"><h2>Temperature</h2><div class="sub">Convert temperature units.</div></div>
+        <div class="card">
+          <div class="row">
+            <div><label for="unitFrom-TEMPERATURE">From</label><select id="unitFrom-TEMPERATURE"></select></div>
+            <div><label for="unitTo-TEMPERATURE">To</label><select id="unitTo-TEMPERATURE"></select></div>
+            <div class="swap-wrap"><button class="swap" id="swap-TEMPERATURE" title="Swap units">⇄</button></div>
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <div style="flex:1 1 260px;"><label for="value-TEMPERATURE">Value</label><input id="value-TEMPERATURE" type="number" step="any" value="0"></div>
+            <div style="flex:1 1 260px;"><label>&nbsp;</label><div class="muted" id="unitInfo-TEMPERATURE" style="padding:13px 2px;font-size:14px;"></div></div>
+          </div>
+          <div class="result">
+            <div class="value" id="result-TEMPERATURE"></div> <span class="unit" id="resultUnit-TEMPERATURE"></span>
+            <div class="ref" id="ref-TEMPERATURE"></div>
+            <div class="actions"><button class="btn-sm" id="copy-TEMPERATURE">Copy result</button><button class="btn-sm primary" id="swap2-TEMPERATURE">Swap</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-TIME">
+        <div class="view-header"><h2>Time</h2><div class="sub">Convert time units.</div></div>
+        <div class="card">
+          <div class="row">
+            <div><label for="unitFrom-TIME">From</label><select id="unitFrom-TIME"></select></div>
+            <div><label for="unitTo-TIME">To</label><select id="unitTo-TIME"></select></div>
+            <div class="swap-wrap"><button class="swap" id="swap-TIME" title="Swap units">⇄</button></div>
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <div style="flex:1 1 260px;"><label for="value-TIME">Value</label><input id="value-TIME" type="number" step="any" value="1"></div>
+            <div style="flex:1 1 260px;"><label>&nbsp;</label><div class="muted" id="unitInfo-TIME" style="padding:13px 2px;font-size:14px;"></div></div>
+          </div>
+          <div class="result">
+            <div class="value" id="result-TIME"></div> <span class="unit" id="resultUnit-TIME"></span>
+            <div class="ref" id="ref-TIME"></div>
+            <div class="actions"><button class="btn-sm" id="copy-TIME">Copy result</button><button class="btn-sm primary" id="swap2-TIME">Swap</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-SPEED">
+        <div class="view-header"><h2>Speed</h2><div class="sub">Convert speed units.</div></div>
+        <div class="card">
+          <div class="row">
+            <div><label for="unitFrom-SPEED">From</label><select id="unitFrom-SPEED"></select></div>
+            <div><label for="unitTo-SPEED">To</label><select id="unitTo-SPEED"></select></div>
+            <div class="swap-wrap"><button class="swap" id="swap-SPEED" title="Swap units">⇄</button></div>
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <div style="flex:1 1 260px;"><label for="value-SPEED">Value</label><input id="value-SPEED" type="number" step="any" value="1"></div>
+            <div style="flex:1 1 260px;"><label>&nbsp;</label><div class="muted" id="unitInfo-SPEED" style="padding:13px 2px;font-size:14px;"></div></div>
+          </div>
+          <div class="result">
+            <div class="value" id="result-SPEED"></div> <span class="unit" id="resultUnit-SPEED"></span>
+            <div class="ref" id="ref-SPEED"></div>
+            <div class="actions"><button class="btn-sm" id="copy-SPEED">Copy result</button><button class="btn-sm primary" id="swap2-SPEED">Swap</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-DATA">
+        <div class="view-header"><h2>Data</h2><div class="sub">Convert data units.</div></div>
+        <div class="card">
+          <div class="row">
+            <div><label for="unitFrom-DATA">From</label><select id="unitFrom-DATA"></select></div>
+            <div><label for="unitTo-DATA">To</label><select id="unitTo-DATA"></select></div>
+            <div class="swap-wrap"><button class="swap" id="swap-DATA" title="Swap units">⇄</button></div>
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <div style="flex:1 1 260px;"><label for="value-DATA">Value</label><input id="value-DATA" type="number" step="any" value="1"></div>
+            <div style="flex:1 1 260px;"><label>&nbsp;</label><div class="muted" id="unitInfo-DATA" style="padding:13px 2px;font-size:14px;"></div></div>
+          </div>
+          <div class="result">
+            <div class="value" id="result-DATA"></div> <span class="unit" id="resultUnit-DATA"></span>
+            <div class="ref" id="ref-DATA"></div>
+            <div class="actions"><button class="btn-sm" id="copy-DATA">Copy result</button><button class="btn-sm primary" id="swap2-DATA">Swap</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-MONEY">
+        <div class="view-header"><h2>Money</h2><div class="sub">Convert currencies (fixed reference rates).</div></div>
+        <div class="card">
+          <div class="row">
+            <div><label for="unitFrom-MONEY">From</label><select id="unitFrom-MONEY"></select></div>
+            <div><label for="unitTo-MONEY">To</label><select id="unitTo-MONEY"></select></div>
+            <div class="swap-wrap"><button class="swap" id="swap-MONEY" title="Swap units">⇄</button></div>
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <div style="flex:1 1 260px;"><label for="value-MONEY">Value</label><input id="value-MONEY" type="number" step="any" value="1"></div>
+            <div style="flex:1 1 260px;"><label>&nbsp;</label><div class="muted" id="unitInfo-MONEY" style="padding:13px 2px;font-size:14px;"></div></div>
+          </div>
+          <div class="result">
+            <div class="value" id="result-MONEY"></div> <span class="unit" id="resultUnit-MONEY"></span>
+            <div class="ref" id="ref-MONEY"></div>
+            <div class="actions"><button class="btn-sm" id="copy-MONEY">Copy result</button><button class="btn-sm primary" id="swap2-MONEY">Swap</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view hidden" id="view-reference">
+        <div class="view-header"><h2>Units table — <span id="refCategoryName"></span></h2><div class="sub">All units in the current category, in base units.</div></div>
+        <table class="ref-table" id="refTableBody">
+          <thead><tr><th>Unit</th><th>Symbol</th><th>= 1 base</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <p class="note">Money uses a fixed reference rate table (not live). Temperature uses offset formulas. Data separates SI (kB/MB/GB) from binary (KiB/MiB/GiB).</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const C = {
+    LENGTH: { base: "Meter", baseSymbol: "m", units: [
+      ["Millimeter","mm",0.001],["Centimeter","cm",0.01],["Meter","m",1],["Kilometer","km",1000],
+      ["Inch","in",0.0254],["Foot","ft",0.3048],["Yard","yd",0.9144],["Mile","mi",1609.344],["Nautical mile","nmi",1852]
+    ]},
+    MASS: { base: "Kilogram", baseSymbol: "kg", units: [
+      ["Milligram","mg",0.000001],["Gram","g",0.001],["Kilogram","kg",1],["Metric ton","t",1000],
+      ["Ounce","oz",0.028349523125],["Pound","lb",0.45359237],["Stone","st",6.35029318],["Carat","ct",0.0002]
+    ]},
+    VOLUME: { base: "Liter", baseSymbol: "L", units: [
+      ["Milliliter","mL",0.001],["Liter","L",1],["Cubic meter","m³",1000],["Gallon (US)","gal",3.785411784],
+      ["Quart (US)","qt",0.946352946],["Pint (US)","pt",0.473176473],["Cup (US)","cup",0.2365882365],
+      ["Fluid ounce (US)","fl oz",0.02957352956],["Gallon (UK)","gal (UK)",4.54609],["Cubic foot","ft³",28.316846592]
+    ]},
+    AREA: { base: "Square meter", baseSymbol: "m²", units: [
+      ["Square millimeter","mm²",0.000001],["Square centimeter","cm²",0.0001],["Square meter","m²",1],
+      ["Hectare","ha",10000],["Square kilometer","km²",1000000],["Square inch","in²",0.00064516],
+      ["Square foot","ft²",0.09290304],["Square yard","yd²",0.83612736],["Acre","ac",4046.8564224],
+      ["Square mile","mi²",2589988.110336]
+    ]},
+    TEMPERATURE: { base: "Celsius", baseSymbol: "°C", units: [
+      ["Celsius","°C",1],["Fahrenheit","°F",1],["Kelvin","K",1]
+    ]},
+    TIME: { base: "Second", baseSymbol: "s", units: [
+      ["Millisecond","ms",0.001],["Second","s",1],["Minute","min",60],["Hour","h",3600],
+      ["Day","d",86400],["Week","wk",604800],["Month (avg)","mo",2629800],["Year","yr",31536000]
+    ]},
+    SPEED: { base: "Meter/second", baseSymbol: "m/s", units: [
+      ["Meter/second","m/s",1],["Kilometer/hour","km/h",0.2777777777777778],
+      ["Mile/hour","mph",0.44704],["Foot/second","ft/s",0.3048],["Knot","kn",0.5144444444444445]
+    ]},
+    DATA: { base: "Byte", baseSymbol: "B", units: [
+      ["Bit","bit",0.125],["Byte","B",1],["Kilobyte","kB",1000],["Kibibyte","KiB",1024],
+      ["Megabyte","MB",1000000],["Mebibyte","MiB",1048576],["Gigabyte","GB",1000000000],
+      ["Gibibyte","GiB",1073741824],["Terabyte","TB",1000000000000],["Tebibyte","TiB",1099511627776]
+    ]},
+    MONEY: { base: "US Dollar", baseSymbol: "$", units: [
+      ["US Dollar","$",1],["Euro","€",0.92],["British Pound","£",0.79],["Japanese Yen","¥",0.0067],
+      ["Chinese Yuan","¥",0.138],["Indian Rupee","₹",0.012],["Canadian Dollar","CA$",0.73],
+      ["Australian Dollar","A$",0.66],["Swiss Franc","CHF",0.90]
+    ]}
+  };
+  const ORDER = ["LENGTH","MASS","VOLUME","AREA","TEMPERATURE","TIME","SPEED","DATA","MONEY"];
+  const NAMES = { LENGTH:"Length", MASS:"Mass / Weight", VOLUME:"Volume", AREA:"Area", TEMPERATURE:"Temperature", TIME:"Time", SPEED:"Speed", DATA:"Data", MONEY:"Money" };
+
+  let category = "LENGTH";
+  let precision = 6;
+  let from = null, to = null;
+
+  const $ = (id) => document.getElementById(id);
+  const units = (cat) => C[cat].units;
+  function findUnit(cat, name) { return units(cat).find(u => u[0] === name) || units(cat)[0]; }
+
+  function toBase(cat, value, unit) {
+    if (cat === "TEMPERATURE") {
+      const s = unit[1];
+      if (s === "°F") return (value - 32) * 5 / 9;
+      if (s === "K") return value - 273.15;
+      return value;
+    }
+    return value * unit[2];
+  }
+  function fromBase(cat, value, unit) {
+    if (cat === "TEMPERATURE") {
+      const s = unit[1];
+      if (s === "°F") return value * 9 / 5 + 32;
+      if (s === "K") return value + 273.15;
+      return value;
+    }
+    return value / unit[2];
+  }
+  function convert(value, cat) { return fromBase(cat, toBase(cat, value, from), to); }
+  function fmt(v) {
+    if (!isFinite(v)) return "—";
+    if (precision === 0) return v === Math.floor(v) ? String(Math.trunc(v)) : String(Math.round(v));
+    if (v === Math.floor(v) && Math.abs(v) < 1e15) return String(Math.trunc(v));
+    return String(Number(v.toFixed(precision)));
+  }
+
+  function fillSelects(cat) {
+    const us = units(cat);
+    const f = $(`unitFrom-${cat}`), t = $(`unitTo-${cat}`);
+    f.innerHTML = ""; t.innerHTML = "";
+    us.forEach(u => {
+      f.add(new Option(u[0] + " (" + u[1] + ")", u[0]));
+      t.add(new Option(u[0] + " (" + u[1] + ")", u[0]));
+    });
+    from = findUnit(cat, us[0][0]);
+    to = findUnit(cat, us[Math.min(1, us.length - 1)][0]);
+    f.value = from[0]; t.value = to[0];
+  }
+
+  function showView(cat) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    const target = $(`view-${cat}`);
+    if (target) target.classList.add("active");
+    document.querySelectorAll("#sideNav button").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
+    category = cat;
+    fillSelects(cat);
+    updateCat(cat);
+    // if reference table mode, render it
+    if ($("viewMode").value === "reference") renderReference(cat);
+  }
+
+  function updateCat(cat) {
+    const v = parseFloat($(`value-${cat}`).value);
+    const out = isNaN(v) ? NaN : convert(v, cat);
+    $(`result-${cat}`).textContent = fmt(out);
+    $(`resultUnit-${cat}`).textContent = to ? to[1] : "";
+    if (from && to) {
+      const one = convert(1, cat);
+      $(`ref-${cat}`).textContent = "1 " + from[1] + " = " + fmt(one) + " " + to[1];
+    }
+    $(`unitInfo-${cat}`).textContent = C[cat].base + " · " + units(cat).length + " units";
+  }
+
+  function doSwap(cat) {
+    const temp = from; from = to; to = temp;
+    $(`unitFrom-${cat}`).value = from[0];
+    $(`unitTo-${cat}`).value = to[0];
+    updateCat(cat);
+  }
+
+  function renderReference(cat) {
+    $("refCategoryName").textContent = NAMES[cat];
+    const tbody = $("refTableBody").querySelector("tbody");
+    tbody.innerHTML = "";
+    units(cat).forEach(u => {
+      const tr = document.createElement("tr");
+      const baseVal = (cat === "TEMPERATURE") ? "—" : u[2] + " " + C[cat].baseSymbol;
+      tr.innerHTML = "<td>" + u[0] + "</td><td>" + u[1] + "</td><td>" + baseVal + "</td>";
+      tbody.appendChild(tr);
+    });
+  }
+
+  // sidebar nav
+  document.querySelectorAll("#sideNav button").forEach(b => b.addEventListener("click", () => showView(b.dataset.cat)));
+
+  // per-category wiring
+  ORDER.forEach(cat => {
+    const f = $(`unitFrom-${cat}`);
+    const t = $(`unitTo-${cat}`);
+    const v = $(`value-${cat}`);
+    f.addEventListener("change", () => { from = findUnit(cat, f.value); updateCat(cat); });
+    t.addEventListener("change", () => { to = findUnit(cat, t.value); updateCat(cat); });
+    v.addEventListener("input", () => updateCat(cat));
+    $(`swap-${cat}`).addEventListener("click", () => doSwap(cat));
+    $(`swap2-${cat}`).addEventListener("click", () => doSwap(cat));
+    $(`copy-${cat}`).addEventListener("click", async () => {
+      const text = $(`result-${cat}`).textContent + " " + ($(`resultUnit-${cat}`).textContent || "");
+      try { await navigator.clipboard.writeText(text); $(`copy-${cat}`).textContent = "Copied!"; setTimeout(() => $(`copy-${cat}`).textContent = "Copy result", 1200); }
+      catch (e) { $(`copy-${cat}`).textContent = "Copy failed"; }
+    });
+  });
+
+  // standard dropdowns
+  $("precision").addEventListener("change", (e) => { precision = parseInt(e.target.value, 10); updateCat(category); });
+  $("viewMode").addEventListener("change", (e) => {
+    if (e.target.value === "reference") {
+      renderReference(category);
+      showView("reference");
+    } else {
+      showView(category);
+    }
+  });
+
+  // mobile sidebar
+  $("menuBtn").addEventListener("click", () => { $("sidebar").classList.add("open"); $("overlay").classList.remove("hidden"); });
+  $("overlay").addEventListener("click", () => { $("sidebar").classList.remove("open"); $("overlay").classList.add("hidden"); });
+
+  // init
+  showView("LENGTH");
+})();
+</script>
+</body>
+</html>

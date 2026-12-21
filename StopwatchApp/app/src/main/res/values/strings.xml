@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Stopwatch</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="reset">Reset</string>
+    <string name="lap">Lap</string>
+    <string name="time_format">00:00:00</string>
+    <string name="no_laps">No laps recorded yet</string>
+    <string name="lap_label">Lap %1$d</string>
+</resources>

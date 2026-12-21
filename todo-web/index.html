@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ToDoApp</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%AB%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F2F3F7; --surface: #ffffff; --surface-2: #F5F6FA; --primary: #6200EE; --primary-dark: #3700B3;
+    --text: #1D1D1F; --muted: #6E6E73; --border: #D1D1D6; --border-soft: #E5E5EA;
+    --error: #D70015; --success: #1E7B34; --accent: #03DAC6; --overdue: #D70015;
+    --sidebar: #1E1E24; --sidebar-2: #2C2C34; --sidebar-text: #C7C7CC; --sidebar-text-active: #FFFFFF; --sidebar-sub: #98989F;
+    --radius: 14px; --radius-sm: 10px; --shadow-sm: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 6px 24px rgba(0,0,0,0.14);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 15px; -webkit-font-smoothing: antialiased; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  button { font-family: inherit; }
+  a { color: var(--primary); cursor: pointer; }
+
+  /* Auth */
+  .auth-wrap { max-width: 400px; margin: 8vh auto; padding: 32px; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow-md); border: 1px solid var(--border-soft); }
+  .auth-wrap h1 { margin: 0 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .auth-wrap .sub { color: var(--muted); margin: 0 0 22px; font-size: 15px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+  .field input { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 15px; font-family: inherit; background: var(--surface-2); transition: border-color .15s, box-shadow .15s; }
+  .field input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(98,0,238,0.14); background: #fff; }
+  .field .error { color: var(--error); font-size: 13px; min-height: 18px; margin-top: 4px; }
+  .btn { width: 100%; padding: 13px; border: none; border-radius: var(--radius-sm); background: var(--primary); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity .15s, background .15s; }
+  .btn:hover { opacity: .92; }
+  .btn:active { opacity: .85; }
+  .btn-secondary { background: #6E6E73; }
+  .btn-ghost { background: transparent; color: var(--primary); border: 1px solid var(--border); }
+  .link { color: var(--primary); cursor: pointer; text-align: center; margin-top: 18px; font-weight: 600; }
+
+  /* Layout */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar { width: 256px; background: var(--sidebar); color: var(--sidebar-text); display: flex; flex-direction: column; padding: 18px 14px; position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; }
+  .sidebar .brand { font-size: 19px; font-weight: 800; color: #fff; margin: 0 6px 18px; letter-spacing: -0.01em; }
+  .sidebar .section { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--sidebar-sub); margin: 16px 10px 6px; font-weight: 700; }
+  .sidebar nav button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: none; color: var(--sidebar-text); padding: 10px 12px; border-radius: var(--radius-sm); font-size: 14.5px; cursor: pointer; margin-bottom: 2px; transition: background .12s, color .12s; }
+  .sidebar nav button:hover { background: var(--sidebar-2); color: #fff; }
+  .sidebar nav button.active { background: var(--primary); color: #fff; }
+  .sidebar nav button .ico { width: 18px; text-align: center; opacity: .9; }
+  .sidebar .sidebar-user { margin-top: auto; padding: 12px; border-radius: 12px; background: var(--sidebar-2); font-size: 14px; position: relative; }
+  .sidebar .sidebar-user .name { font-weight: 700; color: #fff; }
+  .sidebar .sidebar-user .mail { font-size: 12px; color: var(--sidebar-sub); word-break: break-all; }
+  .sidebar .logout-side { margin-top: 10px; width: 100%; padding: 10px; background: var(--error); color: #fff; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 35; }
+
+  .main { flex: 1; margin-left: 256px; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: rgba(255,255,255,0.86); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--border-soft); position: sticky; top: 0; z-index: 20; }
+  .topbar .welcome { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; flex: 1; }
+  .topbar .spacer { flex: 1; }
+  .icon-btn { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; color: var(--text); }
+  .icon-btn:hover { background: var(--border-soft); }
+  .avatar-sm { width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: none; font-size: 15px; }
+  .menu-btn { display: none; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px; font-size: 18px; cursor: pointer; }
+
+  /* Dropdowns */
+  .dropdown { position: relative; }
+  .dropdown-menu { position: absolute; right: 0; top: calc(100% + 8px); min-width: 210px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 12px; box-shadow: var(--shadow-md); padding: 6px; z-index: 60; }
+  .dropdown-menu.hidden { display: none; }
+  .dropdown-menu .dm-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: none; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--text); }
+  .dropdown-menu .dm-item:hover { background: var(--surface-2); }
+  .dropdown-menu .dm-item.danger { color: var(--error); }
+  .dropdown-menu .dm-sep { height: 1px; background: var(--border-soft); margin: 6px 4px; }
+  .dropdown-menu .dm-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 6px 10px 4px; font-weight: 700; }
+  .dropdown-backdrop { position: fixed; inset: 0; z-index: 55; }
+
+  .content { padding: 24px; max-width: 860px; width: 100%; margin: 0 auto; }
+
+  /* Cards & controls */
+  .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft); padding: 20px; }
+  .page-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; flex-wrap: wrap; }
+  .page-head h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+  .page-head .sub { color: var(--muted); font-size: 14px; }
+  .add-btn { width: 100%; padding: 14px; margin: 0 0 16px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; transition: opacity .15s; }
+  .add-btn:hover { opacity: .92; }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 16px; }
+  .toolbar .spacer { flex: 1; }
+  .select, .input { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; font-family: inherit; background: var(--surface); color: var(--text); }
+  .select:focus, .input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(98,0,238,0.14); }
+  .btn-sm { padding: 9px 14px; font-size: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 600; color: var(--text); }
+  .btn-sm:hover { background: var(--surface-2); }
+  .btn-sm.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-sm.primary:hover { opacity: .92; }
+
+  /* Task form */
+  .task-form { background: var(--surface); padding: 20px; border-radius: var(--radius); margin-bottom: 18px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft); }
+  .task-form .field { margin-bottom: 12px; }
+  .task-form .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .task-form .row > div { flex: 1 1 180px; }
+  .task-form input[type="text"], .task-form textarea, .task-form input[type="date"], .task-form input[type="time"], .task-form input[type="datetime-local"] { width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 15px; font-family: inherit; background: var(--surface-2); }
+  .task-form input:focus, .task-form textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(98,0,238,0.14); background: #fff; }
+  .task-form textarea { resize: vertical; min-height: 60px; }
+  .task-form .actions { display: flex; gap: 10px; margin-top: 6px; }
+  .task-form .actions .btn { flex: 1; }
+
+  .empty { text-align: center; color: var(--muted); padding: 44px 0; }
+
+  /* Task list */
+  .task-list { list-style: none; padding: 0; margin: 0; }
+  .task-list li { background: var(--surface); padding: 15px 16px; margin-bottom: 10px; border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft); display: flex; align-items: flex-start; gap: 14px; position: relative; }
+  .task-list li .check { margin-top: 3px; width: 19px; height: 19px; accent-color: var(--primary); cursor: pointer; flex: 0 0 auto; }
+  .task-list li .body { flex: 1; min-width: 0; }
+  .task-list li .title { font-size: 15.5px; font-weight: 700; }
+  .task-list li .notes { color: var(--muted); font-size: 14px; margin-top: 2px; white-space: pre-wrap; }
+  .task-list li .meta { font-size: 13px; margin-top: 5px; color: var(--muted); }
+  .task-list li .meta .due { color: var(--primary-dark); font-weight: 600; }
+  .task-list li .meta .closed { color: var(--success); }
+  .task-list li .meta .track { color: #0F766E; }
+  .task-list li .meta .remind { color: #B45309; }
+  .task-list li.done .title { text-decoration: line-through; color: #8E8E93; }
+  .task-list li .overflow { position: relative; flex: 0 0 auto; }
+  .task-list li .overflow > button { border: none; background: var(--surface-2); color: var(--muted); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 16px; line-height: 1; }
+  .task-list li .overflow > button:hover { background: var(--border-soft); color: var(--text); }
+  .task-list li .overflow-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 170px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 12px; box-shadow: var(--shadow-md); padding: 6px; z-index: 40; }
+  .task-list li .overflow-menu.hidden { display: none; }
+  .task-list li .overflow-menu button { display: flex; width: 100%; text-align: left; background: none; border: none; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--text); }
+  .task-list li .overflow-menu button:hover { background: var(--surface-2); }
+  .task-list li .overflow-menu button.danger { color: var(--error); }
+
+  /* Calendar */
+  .calendar-controls { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; }
+  .calendar-controls .cap { flex: 1; text-align: center; font-weight: 800; font-size: 18px; letter-spacing: -0.01em; }
+  .calendar-controls button { padding: 9px 14px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; color: var(--text); }
+  .calendar-controls button:hover { background: var(--surface-2); }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .calendar-grid .weekday { text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; padding: 4px 0; }
+  .calendar-grid .day { min-height: 72px; border: 1px solid var(--border-soft); border-radius: 10px; padding: 6px; font-size: 14px; cursor: pointer; background: var(--surface); display: flex; flex-direction: column; transition: background .12s, border-color .12s; }
+  .calendar-grid .day:hover { background: var(--surface-2); }
+  .calendar-grid .day .num { font-weight: 700; }
+  .calendar-grid .day .count { color: var(--primary); font-size: 12px; margin-top: auto; }
+  .calendar-grid .day.empty { background: transparent; border-color: transparent; cursor: default; }
+  .calendar-grid .day.today { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(98,0,238,0.15); }
+  .calendar-grid .day.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .calendar-grid .day.selected .count { color: #fff; }
+  #dayTasks { margin-top: 18px; }
+
+  /* History */
+  .history-list { list-style: none; padding: 0; margin: 0; }
+  .history-list li { background: var(--surface); padding: 15px 16px; margin-bottom: 10px; border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft); }
+  .history-list .meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+  /* Profile */
+  .profile-card { text-align: center; padding: 32px 20px; }
+  .avatar { width: 84px; height: 84px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 34px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+  .profile-card .pname { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+  .profile-card .pmail { color: var(--muted); margin: 4px 0 20px; }
+  .stats { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .stat { background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: 12px; padding: 16px 22px; min-width: 120px; }
+  .stat .n { font-size: 24px; font-weight: 800; }
+  .stat .l { color: var(--muted); font-size: 13px; }
+
+  /* Map */
+  .map-wrap { position: relative; height: 420px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft); }
+  #map { position: absolute; inset: 0; }
+  .map-bar { display: flex; gap: 10px; align-items: center; margin: 0 0 14px; flex-wrap: wrap; }
+  .map-bar .coords { color: var(--muted); font-size: 14px; }
+  #mapStatus { color: var(--muted); font-size: 14px; padding: 12px 2px 0; margin: 0; }
+
+  .alert-banner { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--error); color: #fff; padding: 14px 18px; border-radius: 12px; box-shadow: var(--shadow-md); z-index: 999; max-width: 90vw; }
+
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); transition: transform .25s ease; box-shadow: 0 0 24px rgba(0,0,0,0.35); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .menu-btn { display: inline-flex; }
+    .content { padding: 16px; }
+    .topbar { padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+<div id="authView" class="auth-wrap">
+  <h1 id="authTitle">ToDoApp</h1>
+  <p class="sub" id="authSub">Login to your account</p>
+  <div id="authForm">
+    <div class="field" id="nameField">
+      <label for="name">Full name</label>
+      <input id="name" autocomplete="name">
+      <div class="error" id="nameError"></div>
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" autocomplete="email">
+      <div class="error" id="emailError"></div>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password">
+      <div class="error" id="passwordError"></div>
+    </div>
+    <button class="btn" id="authSubmit">Login</button>
+  </div>
+  <div class="link" id="authToggle">Don't have an account? Sign up</div>
+</div>
+
+<div id="appView" class="app hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">ToDoApp</div>
+    <div class="section">Menu</div>
+    <nav id="sideNav">
+      <button data-view="list" class="active"><span class="ico">≡</span>My Tasks</button>
+      <button data-view="calendar"><span class="ico">▦</span>Calendar</button>
+      <button data-view="history"><span class="ico">🕘</span>History</button>
+      <button data-view="map"><span class="ico">⌖</span>Map</button>
+      <button data-view="profile"><span class="ico">◉</span>Profile</button>
+    </nav>
+    <div class="sidebar-user" id="sideUserWrap">
+      <div class="name" id="sideName"></div>
+      <div class="mail" id="sideMail"></div>
+      <button class="logout-side" id="logoutSide">Logout</button>
+    </div>
+  </aside>
+  <div class="overlay hidden" id="overlay"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <span class="welcome" id="welcome">Welcome</span>
+      <span class="spacer"></span>
+      <div class="dropdown" id="userDropdown">
+        <button class="avatar-sm" id="userMenuBtn">◉</button>
+        <div class="dropdown-menu hidden" id="userMenu">
+          <div class="dm-label">Account</div>
+          <button class="dm-item" data-menu-go="profile">◉&nbsp; Profile</button>
+          <button class="dm-item" data-menu-go="list">≡&nbsp; My Tasks</button>
+          <div class="dm-sep"></div>
+          <button class="dm-item danger" id="userLogout">⎋&nbsp; Logout</button>
+        </div>
+      </div>
+    </header>
+    <div class="content">
+
+      <div id="view-list">
+        <div class="page-head">
+          <div>
+            <h2>My Tasks</h2>
+            <div class="sub">Stay on top of what matters.</div>
+          </div>
+        </div>
+        <button class="add-btn" id="addTaskBtn">+ Add Task</button>
+        <div class="task-form hidden" id="taskForm">
+          <div class="field"><label for="taskTitle">Task name</label><input class="input" id="taskTitle" placeholder="e.g. Buy milk"></div>
+          <div class="field"><label for="taskNotes">Notes (optional)</label><textarea id="taskNotes" rows="2" placeholder="Add details"></textarea></div>
+          <div class="row">
+            <div><label for="taskDueDate">Due date</label><input type="date" id="taskDueDate"></div>
+            <div><label for="taskDueTime">Due time</label><input type="time" id="taskDueTime"></div>
+          </div>
+          <div class="row">
+            <div><label for="taskRemindStart">Remind to start</label><input type="datetime-local" id="taskRemindStart"></div>
+            <div><label for="taskRemindEnd">Remind to end</label><input type="datetime-local" id="taskRemindEnd"></div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="taskSave">Save</button>
+            <button class="btn btn-secondary" id="taskCancel">Cancel</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <select class="select" id="filterSelect">
+            <option value="all">All tasks</option>
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+          </select>
+          <select class="select" id="sortSelect">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="due">Due date</option>
+          </select>
+          <span class="spacer"></span>
+          <span class="muted" id="taskCount"></span>
+        </div>
+        <div class="empty" id="emptyState">You have no tasks yet. Tap "+ Add Task" to get started.</div>
+        <ul class="task-list" id="taskList"></ul>
+      </div>
+
+      <div id="view-calendar" class="hidden">
+        <div class="card">
+          <div class="calendar-controls">
+            <button id="calPrev">← Prev</button>
+            <span class="cap" id="calTitle"></span>
+            <button id="calToday">Today</button>
+            <button id="calNext">Next →</button>
+          </div>
+          <div class="calendar-grid" id="calGrid"></div>
+          <div id="dayTasks" style="margin-top:18px;"></div>
+        </div>
+      </div>
+
+      <div id="view-history" class="hidden">
+        <div class="card">
+          <ul class="history-list" id="historyList"></ul>
+          <div class="empty" id="historyEmpty">No completed tasks yet.</div>
+        </div>
+      </div>
+
+      <div id="view-map" class="hidden">
+        <div class="card">
+          <div class="map-bar">
+            <button class="btn-sm primary" id="locateBtn">Use my location</button>
+            <span class="coords" id="mapCoords"></span>
+          </div>
+          <div class="map-wrap"><div id="map"></div></div>
+          <p id="mapStatus"></p>
+        </div>
+      </div>
+
+      <div id="view-profile" class="hidden">
+        <div class="card profile-card">
+          <div class="avatar" id="profileAvatar">?</div>
+          <div class="pname" id="profileName"></div>
+          <div class="pmail" id="profileMail"></div>
+          <div class="stats">
+            <div class="stat"><div class="n" id="statTotal">0</div><div class="l">Total tasks</div></div>
+            <div class="stat"><div class="n" id="statDone">0</div><div class="l">Completed</div></div>
+            <div class="stat"><div class="n" id="statOpen">0</div><div class="l">Pending</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="dropdown-backdrop hidden" id="dropdownBackdrop"></div>
+<script>
+(function () {
+  let token = localStorage.getItem('todo_token');
+  let me = null;
+  let tasks = [];
+  let editingId = null;
+  let view = 'list';
+  let calOffset = 0;
+  let selectedDay = null;
+  let filter = 'all';
+  let sort = 'newest';
+  let openOverflowId = null;
+  let map = null, marker = null, mapReady = false;
+
+  const $ = (id) => document.getElementById(id);
+
+  async function api(path, opts) {
+    opts = opts || {};
+    const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    let body = opts.body;
+    if (body && typeof body === 'object') body = JSON.stringify(body);
+    let res;
+    try {
+      res = await fetch('/api' + path, Object.assign({}, opts, { headers: headers, body: body }));
+    } catch (e) {
+      throw new Error('Cannot reach the server. Is the backend running? (python3 server.py in todo-web/)');
+    }
+    if (res.status === 401) {
+      token = null; localStorage.removeItem('todo_token'); me = null; tasks = [];
+      showAuth('login'); throw new Error('unauthorized');
+    }
+    if (!res.ok) {
+      let msg = 'request failed';
+      try { msg = (await res.json()).error || msg; } catch (e) {}
+      throw new Error(msg);
+    }
+    return res.json();
+  }
+
+  async function loadMe() { me = await api('/me'); }
+  async function loadTasks() { tasks = await api('/tasks'); }
+  async function syncTasks() { tasks = await api('/tasks'); render(); }
+  async function saveTask(t) { await api('/tasks/' + t.id, { method: 'PUT', body: t }); await syncTasks(); }
+
+  function currentUser() { return me; }
+
+  function fmtDateTime(ms) {
+    if (!ms) return '';
+    const d = new Date(ms);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' +
+           d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+  function toEpoch(dateStr, timeStr) {
+    if (!dateStr) return 0;
+    const [y, m, d] = dateStr.split('-').map(Number);
+    let hh = 0, mi = 0;
+    if (timeStr) { const p = timeStr.split(':'); hh = +p[0]; mi = +p[1]; }
+    return new Date(y, m - 1, d, hh, mi, 0, 0).getTime();
+  }
+  function toDateInput(ms) { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function toTimeInput(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function toLocalInput(ms) { const d = new Date(ms); return toDateInput(ms) + 'T' + toTimeInput(ms); }
+  function parseLocalInput(str) { return str ? new Date(str).getTime() : 0; }
+  function dayKey(ms) { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function fmtDuration(ms) {
+    const s = Math.floor(ms / 1000);
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+  }
+
+  function clearErrors() { ['name', 'email', 'password'].forEach(f => { $(f + 'Error').textContent = ''; }); }
+  function validEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+
+  function showAuth(mode) {
+    const signup = mode === 'signup';
+    $('authTitle').textContent = 'ToDoApp';
+    $('authSub').textContent = signup ? 'Create your account' : 'Login to your account';
+    $('nameField').classList.toggle('hidden', !signup);
+    $('authSubmit').textContent = signup ? 'Register' : 'Login';
+    $('authToggle').textContent = signup ? 'Already have an account? Login' : "Don't have an account? Sign up";
+    clearErrors();
+  }
+
+  async function submitAuth() {
+    clearErrors();
+    const name = $('name').value.trim();
+    const email = $('email').value.trim();
+    const password = $('password').value;
+    const signup = $('authSubmit').textContent === 'Register';
+    let ok = true;
+    if (signup && name === '') { $('nameError').textContent = 'This field is required.'; ok = false; }
+    if (email === '') { $('emailError').textContent = 'This field is required.'; ok = false; }
+    else if (!validEmail(email)) { $('emailError').textContent = 'Please enter a valid email.'; ok = false; }
+    if (password === '') { $('passwordError').textContent = 'This field is required.'; ok = false; }
+    else if (password.length < 6) { $('passwordError').textContent = 'Password must be at least 6 characters.'; ok = false; }
+    if (!ok) return;
+    try {
+      const data = await api('/' + (signup ? 'signup' : 'login'), { method: 'POST', body: { name, email, password } });
+      token = data.token; localStorage.setItem('todo_token', token);
+      me = data.user;
+      await loadTasks();
+      showApp();
+    } catch (e) {
+      const msg = e.message === 'exists' ? 'An account with this email already exists.' : (e.message === 'invalid' ? 'Invalid email or password.' : e.message);
+      $('emailError').textContent = msg;
+    }
+  }
+
+  function fillSidebar() {
+    $('welcome').textContent = 'Welcome, ' + me.name;
+    $('sideName').textContent = me.name;
+    $('sideMail').textContent = me.email;
+    const initial = (me.name || '?').trim().charAt(0).toUpperCase();
+    $('userMenuBtn').textContent = initial;
+  }
+
+  function closeSidebar() { $('sidebar').classList.remove('open'); $('overlay').classList.add('hidden'); }
+  function openSidebar() { $('sidebar').classList.add('open'); $('overlay').classList.remove('hidden'); }
+
+  function closeDropdowns() {
+    $('userMenu').classList.add('hidden');
+    if (openOverflowId != null) {
+      const m = document.querySelector('#taskList li .overflow-menu');
+      if (m) m.classList.add('hidden');
+      openOverflowId = null;
+    }
+  }
+
+  async function showApp() {
+    if (!me) { showAuth('login'); return; }
+    $('authView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    fillSidebar();
+    closeSidebar();
+    closeDropdowns();
+    tickReminders();
+    render();
+  }
+
+  function setView(v) {
+    view = v;
+    document.querySelectorAll('#sideNav button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+    ['list', 'calendar', 'history', 'map', 'profile'].forEach(x => $('view-' + x).classList.toggle('hidden', x !== v));
+    closeSidebar();
+    closeDropdowns();
+    render();
+  }
+
+  function render() {
+    if (!me) { showAuth('login'); return; }
+    if (view === 'list') renderList();
+    else if (view === 'calendar') renderCalendar();
+    else if (view === 'history') renderHistory();
+    else if (view === 'map') renderMap();
+    else if (view === 'profile') renderProfile();
+  }
+
+  function visibleTasks() {
+    let list = tasks.slice();
+    if (filter === 'active') list = list.filter(t => !t.completed);
+    else if (filter === 'completed') list = list.filter(t => t.completed);
+    if (sort === 'oldest') list.sort((a, b) => a.id - b.id);
+    else if (sort === 'due') list.sort((a, b) => (a.dueDate || Infinity) - (b.dueDate || Infinity));
+    else list.sort((a, b) => b.id - a.id);
+    return list;
+  }
+
+  function taskItem(t) {
+    const li = document.createElement('li');
+    if (t.completed) li.className = 'done';
+    const check = document.createElement('input'); check.type = 'checkbox'; check.checked = t.completed;
+    check.addEventListener('change', () => toggleTask(t));
+    const body = document.createElement('div'); body.className = 'body';
+    const title = document.createElement('div'); title.className = 'title'; title.textContent = t.title; body.appendChild(title);
+    if (t.notes) { const n = document.createElement('div'); n.className = 'notes'; n.textContent = t.notes; body.appendChild(n); }
+    const meta = document.createElement('div'); meta.className = 'meta';
+    if (t.dueDate) meta.innerHTML += '<span class="due">Due ' + fmtDateTime(t.dueDate) + '</span> ';
+    if (t.completed && t.completedAt) meta.innerHTML += '<span class="closed">Closed ' + fmtDateTime(t.completedAt) + '</span>';
+    if (t.startAt) {
+      const dur = t.endAt ? (t.endAt - t.startAt) : (Date.now() - t.startAt);
+      meta.innerHTML += '<br><span class="track">' + (t.endAt ? 'Tracked ' : 'Tracking since ') + fmtDuration(dur) + '</span>';
+    }
+    if (t.remindStart || t.remindEnd) {
+      meta.innerHTML += '<br><span class="remind">⏰ Remind' + (t.remindStart ? ' start ' + fmtDateTime(t.remindStart) : '') + (t.remindEnd ? ' / end ' + fmtDateTime(t.remindEnd) : '') + '</span>';
+      if (t.alertDismissed) meta.innerHTML += ' <span class="muted">(alert dismissed)</span>';
+    }
+    body.appendChild(meta);
+
+    const overflow = document.createElement('div'); overflow.className = 'overflow';
+    const toggle = document.createElement('button'); toggle.textContent = '⋮'; toggle.title = 'Actions';
+    toggle.addEventListener('click', (e) => { e.stopPropagation(); openOverflowFor(t.id, overflow); });
+    const menu = document.createElement('div'); menu.className = 'overflow-menu hidden';
+    const mk = (label, fn, danger) => { const b = document.createElement('button'); if (danger) b.className = 'danger'; b.textContent = label; b.addEventListener('click', () => { closeDropdowns(); fn(); }); menu.appendChild(b); };
+    mk((t.startAt && !t.endAt) ? 'Stop tracking' : 'Track', () => toggleTrack(t));
+    mk(t.completed ? 'Mark incomplete' : 'Mark complete', () => toggleTask(t));
+    mk('Edit', () => startEdit(t));
+    if (t.dueDate) mk('Change due date…', () => { startEdit(t); });
+    mk('Delete', () => deleteTask(t), true);
+    overflow.appendChild(toggle); overflow.appendChild(menu);
+    li.appendChild(check); li.appendChild(body); li.appendChild(overflow);
+    return li;
+  }
+
+  function openOverflowFor(id, menuEl) {
+    closeDropdowns();
+    openOverflowId = id;
+    menuEl.classList.remove('hidden');
+  }
+
+  function renderList() {
+    const list = visibleTasks();
+    $('emptyState').style.display = list.length ? 'none' : 'block';
+    $('taskCount').textContent = list.length + ' task' + (list.length === 1 ? '' : 's');
+    const ul = $('taskList'); ul.innerHTML = '';
+    list.forEach(t => ul.appendChild(taskItem(t)));
+    if (openOverflowId != null) {
+      const li = ul.querySelector('li');
+      // overflow menus re-render closed; fine
+    }
+  }
+
+  async function toggleTask(t) {
+    t.completed = !t.completed;
+    t.completedAt = t.completed ? Date.now() : 0;
+    await saveTask(t);
+  }
+
+  async function toggleTrack(t) {
+    if (!t.startAt) { t.startAt = Date.now(); t.endAt = 0; }
+    else if (!t.endAt) { t.endAt = Date.now(); if (t.completed) t.completedAt = t.endAt; }
+    await saveTask(t);
+  }
+
+  async function deleteTask(t) {
+    if (!confirm('Are you sure you want to delete this task?')) return;
+    try { await api('/tasks/' + t.id, { method: 'DELETE' }); } catch (e) {}
+    await syncTasks();
+  }
+
+  function startEdit(t) {
+    editingId = t.id;
+    $('taskTitle').value = t.title;
+    $('taskNotes').value = t.notes || '';
+    $('taskDueDate').value = t.dueDate ? toDateInput(t.dueDate) : '';
+    $('taskDueTime').value = t.dueDate ? toTimeInput(t.dueDate) : '';
+    $('taskRemindStart').value = t.remindStart ? toLocalInput(t.remindStart) : '';
+    $('taskRemindEnd').value = t.remindEnd ? toLocalInput(t.remindEnd) : '';
+    $('taskForm').classList.remove('hidden');
+    $('taskTitle').focus();
+  }
+
+  async function submitTask() {
+    const title = $('taskTitle').value.trim();
+    const notes = $('taskNotes').value.trim();
+    if (!title) { $('taskTitle').focus(); return; }
+    const dueDate = toEpoch($('taskDueDate').value, $('taskDueTime').value);
+    const remindStart = parseLocalInput($('taskRemindStart').value);
+    const remindEnd = parseLocalInput($('taskRemindEnd').value);
+    ensureNotifyPermission();
+    try {
+      if (editingId != null) {
+        const t = tasks.find(x => x.id === editingId);
+        if (t) { t.title = title; t.notes = notes; t.dueDate = dueDate; t.remindStart = remindStart; t.remindEnd = remindEnd; await saveTask(t); }
+        editingId = null;
+      } else {
+        await api('/tasks', { method: 'POST', body: { title, notes, dueDate, remindStart, remindEnd } });
+        await syncTasks();
+      }
+    } catch (e) { alert('Could not save: ' + e.message); return; }
+    $('taskTitle').value = ''; $('taskNotes').value = ''; $('taskDueDate').value = ''; $('taskDueTime').value = '';
+    $('taskRemindStart').value = ''; $('taskRemindEnd').value = '';
+    $('taskForm').classList.add('hidden');
+  }
+
+  function ensureNotifyPermission() {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) {} }
+  }
+
+  function beep() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.4, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+      osc.start(); osc.stop(ctx.currentTime + 0.7);
+    } catch (e) {}
+  }
+
+  function fireAlert(task, kind) {
+    const title = kind === 'start' ? 'Time to start' : "Time's up";
+    const msg = '“' + task.title + '” — ' + (kind === 'start' ? 'start it now.' : 'finish it now.');
+    beep();
+    if (navigator.vibrate) { try { navigator.vibrate([200, 150, 200, 150, 400]); } catch (e) {} }
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification(title, { body: msg, tag: 'todo-' + task.id + '-' + kind, requireInteraction: true }); } catch (e) {}
+    }
+    let banner = $('alertBanner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'alertBanner';
+      banner.className = 'alert-banner';
+      document.body.appendChild(banner);
+    }
+    banner.innerHTML = '<strong>' + title + '</strong><br>' + msg +
+      '<br><button class="btn" id="alertDismiss" style="width:auto;margin-top:10px;padding:8px 16px;background:#fff;color:var(--error);border:none;border-radius:10px;font-weight:700;cursor:pointer;">Dismiss</button>';
+    $('alertDismiss').addEventListener('click', async () => {
+      task.alertDismissed = true;
+      try { await api('/tasks/' + task.id, { method: 'PUT', body: task }); } catch (e) {}
+      banner.remove();
+      syncTasks();
+    });
+  }
+
+  async function tickReminders() {
+    if (!me) return;
+    const now = Date.now();
+    const REPEAT = 120000;
+    const changed = new Set();
+    for (const t of tasks) {
+      if (t.userId !== me.id || t.completed || t.alertDismissed) continue;
+      if (t.remindStart && now >= t.remindStart && (!t.startAlertAt || now - t.startAlertAt >= REPEAT)) {
+        fireAlert(t, 'start'); t.startAlertAt = now; changed.add(t);
+      }
+      if (t.remindEnd && now >= t.remindEnd && (!t.endAlertAt || now - t.endAlertAt >= REPEAT)) {
+        fireAlert(t, 'end'); t.endAlertAt = now; changed.add(t);
+      }
+    }
+    if (changed.size) {
+      for (const t of changed) { try { await api('/tasks/' + t.id, { method: 'PUT', body: t }); } catch (e) {} }
+      await syncTasks();
+    }
+  }
+
+  function renderCalendar() {
+    const all = tasks;
+    const base = new Date(); base.setMonth(base.getMonth() + calOffset);
+    const year = base.getFullYear(), month = base.getMonth();
+    $('calTitle').textContent = base.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+    const startDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const byDay = {};
+    all.forEach(t => { if (t.dueDate) { const k = dayKey(t.dueDate); (byDay[k] = byDay[k] || []).push(t); } });
+
+    const grid = $('calGrid'); grid.innerHTML = '';
+    ['S','M','T','W','T','F','S'].forEach(d => { const w = document.createElement('div'); w.className = 'weekday'; w.textContent = d; grid.appendChild(w); });
+
+    const selectedKey = selectedDay || dayKey(new Date(year, month, 1).getTime());
+    for (let i = 0; i < startDay; i++) grid.appendChild(document.createElement('div'));
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const key = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      const list = byDay[key] || [];
+      const cell = document.createElement('div');
+      cell.className = 'day';
+      if (key === selectedKey) cell.classList.add('selected');
+      if (key === dayKey(Date.now())) cell.classList.add('today');
+      const num = document.createElement('span'); num.className = 'num'; num.textContent = d;
+      const count = document.createElement('span'); count.className = 'count'; count.textContent = list.length ? list.length + ' task' + (list.length > 1 ? 's' : '') : '';
+      cell.appendChild(num); cell.appendChild(count);
+      cell.addEventListener('click', () => { selectedDay = key; renderCalendar(); });
+      grid.appendChild(cell);
+    }
+
+    const sel = (byDay[selectedKey] || []).slice().sort((a, b) => a.id - b.id);
+    const container = $('dayTasks'); container.innerHTML = '';
+    if (!sel.length) {
+      const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'No tasks due on this day.'; container.appendChild(e);
+    } else {
+      const ul = document.createElement('ul'); ul.className = 'task-list';
+      sel.forEach(t => ul.appendChild(taskItem(t)));
+      container.appendChild(ul);
+    }
+  }
+
+  function renderHistory() {
+    const completed = tasks.filter(t => t.completedAt).sort((a, b) => b.completedAt - a.completedAt);
+    $('historyEmpty').style.display = completed.length ? 'none' : 'block';
+    const ul = $('historyList'); ul.innerHTML = '';
+    completed.forEach(t => {
+      const li = document.createElement('li');
+      const title = document.createElement('div'); title.className = 'title'; title.textContent = t.title; li.appendChild(title);
+      const meta = document.createElement('div'); meta.className = 'meta';
+      meta.textContent = 'Closed ' + fmtDateTime(t.completedAt);
+      if (t.dueDate) meta.textContent += '  ·  Due ' + fmtDateTime(t.dueDate);
+      li.appendChild(meta); ul.appendChild(li);
+    });
+  }
+
+  function renderProfile() {
+    if (!me) return;
+    const all = tasks;
+    const done = all.filter(t => t.completed).length;
+    $('profileAvatar').textContent = (me.name || '?').trim().charAt(0).toUpperCase();
+    $('profileName').textContent = me.name;
+    $('profileMail').textContent = me.email;
+    $('statTotal').textContent = all.length;
+    $('statDone').textContent = done;
+    $('statOpen').textContent = all.length - done;
+  }
+
+  function ensureLeaflet() {
+    if (window.L) return Promise.resolve();
+    return new Promise((resolve) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/vendor/leaflet.css'; document.head.appendChild(css);
+      const js = document.createElement('script'); js.src = '/vendor/leaflet.js';
+      js.onload = () => resolve();
+      js.onerror = () => resolve();
+      document.head.appendChild(js);
+    });
+  }
+
+  async function ensureMap() {
+    if (map && mapReady) return true;
+    const ok = await ensureLeaflet();
+    if (!ok || typeof L === 'undefined') return false;
+    if (!map) {
+      map = L.map('map');
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+      marker = L.circleMarker([0, 0], { radius: 9, color: '#6200EE', fillColor: '#6200EE', fillOpacity: 0.6 }).addTo(map);
+    }
+    mapReady = true;
+    map.invalidateSize();
+    return true;
+  }
+
+  function setCoords(lat, lon, acc) {
+    $('mapCoords').textContent = 'Lat ' + lat.toFixed(5) + ', Lon ' + lon.toFixed(5) + (acc ? ' (±' + Math.round(acc) + ' m)' : '');
+  }
+
+  function onGeoSuccess(pos) {
+    const latitude = pos.coords.latitude, longitude = pos.coords.longitude, accuracy = pos.coords.accuracy;
+    setCoords(latitude, longitude, accuracy);
+    $('mapStatus').textContent = 'Location captured.';
+    if (map && marker) { marker.setLatLng([latitude, longitude]); map.setView([latitude, longitude], 14); }
+  }
+
+  function onGeoError(err) {
+    $('mapCoords').textContent = '';
+    const msgs = {
+      1: 'Location permission denied. Allow it for this site in your browser settings (site settings → Location), then tap "Use my location" again.',
+      2: 'Location unavailable (no GPS / signal).',
+      3: 'Location request timed out.'
+    };
+    $('mapStatus').textContent = msgs[err.code] || 'Location unavailable.';
+  }
+
+  function locate() {
+    if (!navigator.geolocation) { $('mapStatus').textContent = 'Geolocation is not supported by this browser.'; return; }
+    $('mapStatus').textContent = 'Requesting location…';
+    ensureMap().then((ok) => {
+      if (!ok) $('mapStatus').textContent = 'Map tiles need internet; coordinates will still show if available.';
+      navigator.geolocation.getCurrentPosition(onGeoSuccess, onGeoError, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    });
+  }
+
+  function renderMap() {
+    $('mapStatus').textContent = 'Tap "Use my location" to center the map on you.';
+    ensureMap().then((ok) => {
+      if (map) map.invalidateSize();
+      if (!ok) $('mapStatus').textContent = 'Could not load the map library. Check your internet connection.';
+    });
+  }
+
+  // events
+  $('authSubmit').addEventListener('click', submitAuth);
+  $('authToggle').addEventListener('click', () => showAuth($('authSubmit').textContent === 'Register' ? 'login' : 'signup'));
+  document.querySelectorAll('#sideNav button').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  $('menuBtn').addEventListener('click', () => { closeDropdowns(); $('sidebar').classList.add('open'); $('overlay').classList.remove('hidden'); });
+  $('overlay').addEventListener('click', () => { $('sidebar').classList.remove('open'); $('overlay').classList.add('hidden'); });
+  $('logoutSide').addEventListener('click', () => { if (confirm('Logout?')) logout(); });
+  $('userLogout').addEventListener('click', () => { closeDropdowns(); if (confirm('Logout?')) logout(); });
+  document.querySelectorAll('[data-menu-go]').forEach(b => b.addEventListener('click', () => setView(b.dataset.menuGo)));
+  $('userMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); const m = $('userMenu'); const hidden = m.classList.contains('hidden'); closeDropdowns(); if (hidden) m.classList.remove('hidden'); });
+  $('dropdownBackdrop').addEventListener('click', () => closeDropdowns());
+  $('addTaskBtn').addEventListener('click', () => { editingId = null; $('taskTitle').value = ''; $('taskNotes').value = ''; $('taskDueDate').value = ''; $('taskDueTime').value = ''; $('taskRemindStart').value = ''; $('taskRemindEnd').value = ''; $('taskForm').classList.remove('hidden'); $('taskTitle').focus(); });
+  $('taskSave').addEventListener('click', submitTask);
+  $('taskCancel').addEventListener('click', () => { editingId = null; $('taskForm').classList.add('hidden'); });
+  $('filterSelect').addEventListener('change', (e) => { filter = e.target.value; renderList(); });
+  $('sortSelect').addEventListener('change', (e) => { sort = e.target.value; renderList(); });
+  $('calPrev').addEventListener('click', () => { calOffset--; selectedDay = null; renderCalendar(); });
+  $('calNext').addEventListener('click', () => { calOffset++; selectedDay = null; renderCalendar(); });
+  $('calToday').addEventListener('click', () => { calOffset = 0; selectedDay = null; renderCalendar(); });
+  $('locateBtn').addEventListener('click', locate);
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.dropdown') && !e.target.closest('.overflow')) closeDropdowns();
+  });
+  window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
+  setInterval(tickReminders, 15000);
+
+  async function logout() {
+    try { await api('/logout', { method: 'POST' }); } catch (e) {}
+    token = null; localStorage.removeItem('todo_token'); me = null; tasks = [];
+    $('appView').classList.add('hidden');
+    $('authView').classList.remove('hidden');
+    showAuth('login');
+  }
+
+  async function boot() {
+    if (!token) { showAuth('login'); return; }
+    try {
+      await loadMe();
+      await loadTasks();
+      showApp();
+    } catch (e) {
+      token = null; localStorage.removeItem('todo_token'); me = null; tasks = [];
+      showAuth('login');
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

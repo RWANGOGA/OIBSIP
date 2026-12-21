@@ -1,0 +1,33 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Widget" />
+
+    <style name="Widget.Stopwatch" parent="Widget" />
+
+    <style name="Widget.Stopwatch.Button" parent="Widget.Stopwatch">
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_margin">6dp</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.Stopwatch.Button.Start" parent="Widget.Stopwatch.Button">
+        <item name="android:background">@drawable/btn_start_bg</item>
+        <item name="android:textColor">@color/colorStartText</item>
+    </style>
+
+    <style name="Widget.Stopwatch.Button.Stop" parent="Widget.Stopwatch.Button">
+        <item name="android:background">@drawable/btn_stop_bg</item>
+        <item name="android:textColor">@color/colorStopText</item>
+    </style>
+
+    <style name="Widget.Stopwatch.Button.Reset" parent="Widget.Stopwatch.Button">
+        <item name="android:background">@drawable/btn_reset_bg</item>
+        <item name="android:textColor">@color/colorResetText</item>
+    </style>
+
+    <style name="Widget.Stopwatch.Button.Lap" parent="Widget.Stopwatch.Button">
+        <item name="android:background">@drawable/btn_lap_bg</item>
+        <item name="android:textColor">@color/colorLapText</item>
+    </style>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <color name="colorPrimary">#6200EE</color>
+    <color name="colorPrimaryDark">#3700B3</color>
+    <color name="colorBackground">#121212</color>
+    <color name="colorDisplay">#121212</color>
+    <color name="colorTextDisplay">#FFFFFF</color>
+    <color name="colorButtonBg">#1E1E1E</color>
+    <color name="colorButtonText">#FFFFFF</color>
+    <color name="colorOperatorBg">#3700B3</color>
+    <color name="colorOperatorText">#FFFFFF</color>
+    <color name="colorControlBg">#2C2C2C</color>
+    <color name="colorControlText">#FFFFFF</color>
+    <color name="colorError">#B00020</color>
+</resources>

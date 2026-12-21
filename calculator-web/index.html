@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧮%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #121212;
+    color: #fff;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+  }
+  .calculator {
+    width: 100%;
+    max-width: 420px;
+    padding: 16px;
+  }
+  .header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+  .mode-toggle {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    color: #aaa;
+  }
+  .mode-toggle.active { color: #00ff88; border-color: #00ff88; }
+  .expression {
+    min-height: 24px;
+    font-size: 18px;
+    color: #888;
+    text-align: right;
+    padding-right: 20px;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    min-height: 42px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+  .display {
+    background: #121212;
+    height: 72px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0 20px 12px 20px;
+    font-size: 40px;
+    font-weight: bold;
+    color: #fff;
+    text-align: right;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-radius: 0 0 10px 10px;
+  }
+  .grid {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+    background: #121212;
+    padding: 8px;
+    border-radius: 10px;
+  }
+  .grid-std { grid-template-columns: repeat(4, 1fr); }
+  .grid-sci { grid-template-columns: repeat(6, 1fr); }
+  button {
+    border: none;
+    border-radius: 10px;
+    height: 64px;
+    font-size: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+    outline: none;
+    background: #1e1e1e;
+  }
+  button:active { opacity: 0.6; }
+  .btn-control { background: #2c2c2c; }
+  .btn-operator { background: #3700b3; }
+  .btn-digit { background: #1e1e1e; }
+  .btn-sci { background: #252525; font-size: 16px; }
+  .btn-equal { background: #00ff88; color: #121212; grid-column: span 2; }
+  .hide-sci { display: none; }
+  span.zero { grid-column: span 2; }
+</style>
+</head>
+<body>
+<div class="calculator">
+  <div class="header">
+    <div class="expression" id="expression"></div>
+    <button class="mode-toggle" id="modeToggle">SCI</button>
+  </div>
+  <div class="display" id="display">0</div>
+  <div class="grid grid-std" id="grid">
+    <button class="btn-control" data-action="clear">AC</button>
+    <button class="btn-control" data-action="backspace">&#x232B;</button>
+    <button class="btn-control" data-op="(">(</button>
+    <button class="btn-control" data-op=")">)</button>
+    <button class="btn-operator" data-op="&#247;">&#247;</button>
+    <button class="btn-digit" data-digit="7">7</button>
+    <button class="btn-digit" data-digit="8">8</button>
+    <button class="btn-digit" data-digit="9">9</button>
+    <button class="btn-operator" data-op="&#215;">&#215;</button>
+    <button class="btn-digit" data-digit="4">4</button>
+    <button class="btn-digit" data-digit="5">5</button>
+    <button class="btn-digit" data-digit="6">6</button>
+    <button class="btn-operator" data-op="&#8722;">&#8722;</button>
+    <button class="btn-digit" data-digit="1">1</button>
+    <button class="btn-digit" data-digit="2">2</button>
+    <button class="btn-digit" data-digit="3">3</button>
+    <button class="btn-operator" data-op="+">+</button>
+    <button class="btn-digit zero" data-digit="0">0</button>
+    <button class="btn-digit" data-op=".">.</button>
+    <button class="btn-equal" data-op="=">=</button>
+  </div>
+  <div class="grid grid-sci hide-sci" id="sciGrid">
+    <button class="btn-sci" data-func="sin">sin</button>
+    <button class="btn-sci" data-func="cos">cos</button>
+    <button class="btn-sci" data-func="tan">tan</button>
+    <button class="btn-sci" data-func="log">log</button>
+    <button class="btn-sci" data-func="ln">ln</button>
+    <button class="btn-sci" data-func="sqrt">√</button>
+    <button class="btn-sci" data-func="pow">x<sup>y</sup></button>
+    <button class="btn-sci" data-func="sq">x²</button>
+    <button class="btn-sci" data-func="cb">x³</button>
+    <button class="btn-sci" data-func="inv">1/x</button>
+    <button class="btn-sci" data-const="pi">π</button>
+    <button class="btn-sci" data-const="e">e</button>
+    <button class="btn-sci" data-func="fact">n!</button>
+    <button class="btn-sci" data-action="neg">+/&#8722;</button>
+    <button class="btn-control" data-action="clear">AC</button>
+    <button class="btn-control" data-action="backspace">&#x232B;</button>
+    <button class="btn-control" data-op="(">(</button>
+    <button class="btn-control" data-op=")">)</button>
+    <button class="btn-operator" data-op="&#247;">&#247;</button>
+    <button class="btn-digit" data-digit="7">7</button>
+    <button class="btn-digit" data-digit="8">8</button>
+    <button class="btn-digit" data-digit="9">9</button>
+    <button class="btn-operator" data-op="&#215;">&#215;</button>
+    <button class="btn-digit" data-digit="4">4</button>
+    <button class="btn-digit" data-digit="5">5</button>
+    <button class="btn-digit" data-digit="6">6</button>
+    <button class="btn-operator" data-op="&#8722;">&#8722;</button>
+    <button class="btn-digit" data-digit="1">1</button>
+    <button class="btn-digit" data-digit="2">2</button>
+    <button class="btn-digit" data-digit="3">3</button>
+    <button class="btn-operator" data-op="+">+</button>
+    <button class="btn-digit zero" data-digit="0">0</button>
+    <button class="btn-digit" data-op=".">.</button>
+    <button class="btn-equal" data-op="=">=</button>
+  </div>
+</div>
+<script>
+(function(){
+  const expressionEl = document.getElementById('expression');
+  const displayEl = document.getElementById('display');
+  const grid = document.getElementById('grid');
+  const sciGrid = document.getElementById('sciGrid');
+  const modeToggle = document.getElementById('modeToggle');
+  modeToggle.addEventListener('click', toggleMode);
+  let scientific = false;
+  let expression = '';
+  let justCalculated = false;
+
+  function toggleMode(){
+    scientific = !scientific;
+    modeToggle.classList.toggle('active', scientific);
+    grid.classList.toggle('hide-sci', scientific);
+    sciGrid.classList.toggle('hide-sci', !scientific);
+  }
+
+  function isOperatorChar(c){
+    return c === '+' || c === '−' || c === '×' || c === '÷' || c === '^';
+  }
+
+  function isDigitChar(c){ return c >= '0' && c <= '9'; }
+
+  function inputDigit(d){
+    if (justCalculated){ expression = ''; justCalculated = false; }
+    expression += d;
+    refresh();
+  }
+
+  function inputDecimal(){
+    if (justCalculated){ expression = ''; justCalculated = false; }
+    expression += '.';
+    refresh();
+  }
+
+  function inputOperator(op){
+    let current = expression;
+    if (current === '' && op !== '(' && op !== '−') return;
+    if (justCalculated) justCalculated = false;
+    let last = current.charAt(current.length - 1);
+    if (last && isOperatorChar(last) && op !== '('){
+      expression = current.slice(0, -1);
+    }
+    expression += op;
+    refresh();
+  }
+
+  function inputFunc(name){
+    if (justCalculated){ expression = ''; justCalculated = false; }
+    expression += name + '(';
+    refresh();
+  }
+
+  function inputConst(c){
+    if (justCalculated){ expression = ''; justCalculated = false; }
+    expression += c;
+    refresh();
+  }
+
+  function inputNeg(){
+    if (justCalculated){ justCalculated = false; }
+    let current = expression.trim();
+    if (current === ''){ expression = '−'; refresh(); return; }
+    // if starts with unary minus, remove it; else wrap in neg
+    if (current.startsWith('−(') || current.startsWith('-(')){
+      expression = current.slice(2);
+    } else if (current.startsWith('−') || current.startsWith('-')){
+      expression = current.slice(1);
+    } else {
+      expression = '−(' + current + ')';
+    }
+    refresh();
+  }
+
+  function backspace(){
+    if (justCalculated){ expression = ''; justCalculated = false; refresh(); return; }
+    if (expression.length > 0){
+      expression = expression.slice(0, -1);
+    }
+    refresh();
+  }
+
+  function clearAll(){
+    expression = '';
+    justCalculated = false;
+    refresh();
+  }
+
+  function normalize(expr){
+    return expr
+      .replace(/−/g, '-')
+      .replace(/×/g, '*')
+      .replace(/÷/g, '/')
+      .replace(/π/g, 'PI')
+      .replace(/e(?![a-z])/g, 'E');
+  }
+
+  // ---- Recursive descent parser ----
+  function tokenize(expr){
+    let tokens = [];
+    let i = 0;
+    while (i < expr.length){
+      let c = expr.charAt(i);
+      if (c === ' '){ i++; continue; }
+      if (c === '.' || isDigitChar(c)){
+        let num = '';
+        while (i < expr.length && (isDigitChar(expr.charAt(i)) || expr.charAt(i) === '.')){
+          num += expr.charAt(i); i++;
+        }
+        tokens.push({type:'NUM', val:num});
+        continue;
+      }
+      if (c === '+' || c === '-' || c === '*' || c === '/' || c === '^' || c === '(' || c === ')' || c === '!'){
+        tokens.push({type:'OP', val:c}); i++; continue;
+      }
+      if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'){
+        let name = '';
+        while (i < expr.length && ((expr.charAt(i)>='a'&&expr.charAt(i)<='z')||(expr.charAt(i)>='A'&&expr.charAt(i)<='Z')||(expr.charAt(i)>='0'&&expr.charAt(i)<='9')||expr.charAt(i)==='_')){
+          name += expr.charAt(i); i++;
+        }
+        tokens.push({type:'FUNC', val:name});
+        continue;
+      }
+      throw new Error('Unexpected char: ' + c);
+    }
+    return tokens;
+  }
+
+  class Parser {
+    constructor(tokens){ this.tokens = tokens; this.pos = 0; }
+    peek(){ return this.pos < this.tokens.length ? this.tokens[this.pos] : null; }
+    next(){ return this.tokens[this.pos++]; }
+    expect(type){
+      const t = this.next();
+      if (!t || t.type !== type) throw new Error('Expected ' + type);
+      return t;
+    }
+    parse(){ return this.expression(); }
+    expression(){
+      let result = this.term();
+      while (true){
+        const t = this.peek();
+        if (t && t.type === 'OP' && (t.val === '+' || t.val === '-')){
+          this.next();
+          const right = this.term();
+          if (t.val === '+') result += right; else result -= right;
+        } else break;
+      }
+      return result;
+    }
+    term(){
+      let result = this.power();
+      while (true){
+        const t = this.peek();
+        if (t && t.type === 'OP' && (t.val === '*' || t.val === '/')){
+          this.next();
+          const right = this.power();
+          if (t.val === '*') result *= right; else {
+            if (right === 0) throw new Error('Div by zero');
+            result /= right;
+          }
+        } else break;
+      }
+      return result;
+    }
+    power(){
+      let base = this.unary();
+      const t = this.peek();
+      if (t && t.type === 'OP' && t.val === '^'){
+        this.next();
+        const exp = this.power(); // right associative
+        return Math.pow(base, exp);
+      }
+      return base;
+    }
+    unary(){
+      const t = this.peek();
+      if (t && t.type === 'OP' && (t.val === '+' || t.val === '-')){
+        this.next();
+        const val = this.unary();
+        return t.val === '-' ? -val : val;
+      }
+      return this.primary();
+    }
+    primary(){
+      const t = this.peek();
+      if (!t) throw new Error('Unexpected end');
+      if (t.type === 'NUM'){
+        this.next();
+        let val = parseFloat(t.val);
+        if (this.peek() && this.peek().type === 'OP' && this.peek().val === '!'){
+          this.next();
+          return applyFunc('fact', val);
+        }
+        return val;
+      }
+      if (t.type === 'FUNC' && (t.val === 'PI' || t.val === 'E')){
+        this.next();
+        return t.val === 'PI' ? Math.PI : Math.E;
+      }
+      if (t.type === 'OP' && t.val === '('){
+        this.next();
+        const val = this.expression();
+        this.expect({type:'OP', val:')'});
+        if (this.peek() && this.peek().type === 'OP' && this.peek().val === '!'){
+          this.next();
+          return applyFunc('fact', val);
+        }
+        return val;
+      }
+      if (t.type === 'FUNC'){
+        const name = this.next().val;
+        this.expect({type:'OP', val:'('});
+        const arg = this.expression();
+        this.expect({type:'OP', val:')'});
+        return applyFunc(name, arg);
+      }
+      throw new Error('Unexpected token: ' + t.val);
+    }
+  }
+
+  // patch expect to accept object
+  const _expect = Parser.prototype.expect;
+  Parser.prototype.expect = function(type){
+    const t = this.next();
+    if (!t) throw new Error('Expected token');
+    if (type.type !== undefined){
+      if (t.type !== type.type || t.val !== type.val) throw new Error('Expected ' + JSON.stringify(type));
+    } else {
+      if (t.type !== type) throw new Error('Expected ' + type);
+    }
+    return t;
+  };
+
+  function applyFunc(name, arg){
+    switch(name){
+      case 'sin': return Math.sin(arg);
+      case 'cos': return Math.cos(arg);
+      case 'tan': return Math.tan(arg);
+      case 'asin': return Math.asin(arg);
+      case 'acos': return Math.acos(arg);
+      case 'atan': return Math.atan(arg);
+      case 'log': if (arg <= 0) throw new Error('log domain'); return Math.log10(arg);
+      case 'ln': if (arg <= 0) throw new Error('ln domain'); return Math.log(arg);
+      case 'sqrt': if (arg < 0) throw new Error('sqrt domain'); return Math.sqrt(arg);
+      case 'pow': throw new Error('use ^');
+      case 'sq': return arg * arg;
+      case 'cb': return arg * arg * arg;
+      case 'inv': if (arg === 0) throw new Error('Div by zero'); return 1 / arg;
+      case 'fact':
+        if (!Number.isInteger(arg) || arg < 0) throw new Error('fact domain');
+        let r = 1; for (let i=2;i<=arg;i++) r*=i; return r;
+      case 'PI': return Math.PI;
+      case 'E': return Math.E;
+      default: throw new Error('Unknown func: ' + name);
+    }
+  }
+
+  function formatNumber(n){
+    if (!isFinite(n) || isNaN(n)) return 'Error';
+    // kill floating point noise: round to 10 significant digits
+    let s = n.toPrecision(10);
+    let parsed = parseFloat(s);
+    if (parsed === Math.trunc(parsed) && Math.abs(parsed) < 1e12){
+      return String(Math.trunc(parsed));
+    }
+    // trim trailing zeros
+    let str = String(parsed);
+    if (str.includes('.')){
+      str = str.replace(/(\.\d*?[1-9])0+$/g, '$1').replace(/\.$/g, '');
+    }
+    return str;
+  }
+
+  function evaluate(){
+    let expr = expression.trim();
+    if (expr === ''){ displayEl.textContent = '0'; expressionEl.textContent = ''; return; }
+    let normalized = normalize(expr);
+    try {
+      const tokens = tokenize(normalized);
+      const result = new Parser(tokens).parse();
+      if (!isFinite(result) || isNaN(result)){ displayEl.textContent = 'Error'; }
+      else {
+        const formatted = formatNumber(result);
+        displayEl.textContent = formatted;
+        expression = formatted;
+      }
+      justCalculated = true;
+      expressionEl.textContent = '';
+    } catch(e){
+      displayEl.textContent = 'Error';
+      expressionEl.textContent = '';
+      justCalculated = true;
+    }
+  }
+
+  function refresh(){
+    expressionEl.textContent = expression;
+    displayEl.textContent = expression === '' ? '0' : expression;
+  }
+
+  function bindButtons(container){
+    container.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        const op = btn.dataset.op;
+        const digit = btn.dataset.digit;
+        const func = btn.dataset.func;
+        const constVal = btn.dataset.const;
+        if (action === 'clear') clearAll();
+        else if (action === 'backspace') backspace();
+        else if (action === 'neg') inputNeg();
+        else if (op === '=') evaluate();
+        else if (op === '.') inputDecimal();
+        else if (op !== undefined) inputOperator(op);
+        else if (digit !== undefined) inputDigit(digit);
+        else if (func !== undefined) inputFunc(func);
+        else if (constVal !== undefined) inputConst(constVal);
+      });
+    });
+  }
+  bindButtons(grid);
+  bindButtons(sciGrid);
+})();
+</script>
+</body>
+</html>

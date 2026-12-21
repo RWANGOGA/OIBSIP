@@ -1,0 +1,20 @@
+<resources>
+    <color name="colorPrimary">#6200EE</color>
+    <color name="colorPrimaryDark">#3700B3</color>
+    <color name="colorBackground">#121212</color>
+    <color name="colorDisplay">#121212</color>
+    <color name="colorTextDisplay">#00FF00</color>
+    <color name="colorButtonBg">#1E1E1E</color>
+    <color name="colorButtonText">#FFFFFF</color>
+    <color name="colorStartBg">#2E7D32</color>
+    <color name="colorStartText">#FFFFFF</color>
+    <color name="colorStopBg">#B00020</color>
+    <color name="colorStopText">#FFFFFF</color>
+    <color name="colorResetBg">#6200EE</color>
+    <color name="colorResetText">#FFFFFF</color>
+    <color name="colorLapBg">#3700B3</color>
+    <color name="colorLapText">#FFFFFF</color>
+    <color name="colorDivider">#2C2C2C</color>
+    <color name="colorLapTextItem">#FFFFFF</color>
+    <color name="colorLapLabel">#B0B0B0</color>
+</resources>

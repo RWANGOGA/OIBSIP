@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stopwatch</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⏱%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #121212;
+    color: #fff;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  .stopwatch {
+    width: 100%;
+    max-width: 460px;
+    padding: 16px;
+  }
+  .display {
+    background: #121212;
+    min-height: 130px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 12px 20px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #00FF00;
+  }
+  .display .total {
+    font-size: 52px;
+    font-weight: bold;
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+  .display .split {
+    font-size: 22px;
+    color: #B0B0B0;
+    min-height: 28px;
+  }
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  button {
+    border: none;
+    border-radius: 12px;
+    height: 54px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #fff;
+    outline: none;
+  }
+  button:active { opacity: 0.7; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  .btn-start { background: #2E7D32; }
+  .btn-stop { background: #B00020; }
+  .btn-reset { background: #6200EE; }
+  .btn-lap { background: #3700B3; }
+  .btn-watch { background: #1E1E1E; border: 1px solid #333; height: 44px; font-size: 15px; }
+  .laps-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+  .laps-title { font-size: 18px; font-weight: bold; }
+  .laps-count { font-size: 14px; color: #B0B0B0; }
+  .laps-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .laps-list li {
+    display: flex;
+    align-items: baseline;
+    padding: 10px 4px;
+    border-bottom: 1px solid #2C2C2C;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .laps-list li .lap-num { color: #B0B0B0; width: 70px; }
+  .laps-list li .lap-split { flex: 1; text-align: right; font-size: 22px; font-weight: bold; color: #fff; }
+  .laps-list li .lap-total { width: 130px; text-align: right; font-size: 16px; color: #B0B0B0; }
+  .laps-list li.best .lap-split { color: #00FF88; }
+  .empty { color: #B0B0B0; text-align: center; padding: 16px; font-size: 16px; }
+  .watch-mode .display { min-height: 46vh; }
+  .watch-mode .display .total { font-size: 96px; }
+  .watch-mode .display .split { font-size: 34px; }
+  .watch-mode .laps-wrap { display: none; }
+</style>
+</head>
+<body>
+<div class="stopwatch" id="root">
+  <div class="display">
+    <div class="total" id="display">00:00:00.00</div>
+    <div class="split" id="split">Split  00:00:00.00</div>
+  </div>
+  <div class="buttons">
+    <button class="btn-start" id="btnStart">Start</button>
+    <button class="btn-stop" id="btnStop" disabled>Stop</button>
+    <button class="btn-reset" id="btnReset">Reset</button>
+    <button class="btn-lap" id="btnLap">Lap</button>
+  </div>
+  <div style="margin-top:10px;">
+    <button class="btn-watch" id="btnWatch">Watch mode</button>
+  </div>
+  <div class="laps-wrap">
+    <div class="laps-header">
+      <span class="laps-title">Laps</span>
+      <span class="laps-count" id="lapCount">0 laps</span>
+    </div>
+    <ul class="laps-list" id="lapsList"></ul>
+  </div>
+</div>
+<script>
+(function(){
+  const root = document.getElementById('root');
+  const displayEl = document.getElementById('display');
+  const splitEl = document.getElementById('split');
+  const btnStart = document.getElementById('btnStart');
+  const btnStop = document.getElementById('btnStop');
+  const btnReset = document.getElementById('btnReset');
+  const btnLap = document.getElementById('btnLap');
+  const btnWatch = document.getElementById('btnWatch');
+  const lapsList = document.getElementById('lapsList');
+  const lapCount = document.getElementById('lapCount');
+
+  let startTime = 0;
+  let elapsedTime = 0;
+  let running = false;
+  let lastLapTotal = 0;
+  let laps = [];
+  let bestSplit = Infinity;
+  let ticker = null;
+  const TICK_MS = 50;
+
+  function formatTime(millis){
+    const totalSeconds = Math.floor(millis / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const cs = Math.floor((millis % 1000) / 10);
+    return String(hours).padStart(2,'0') + ':' + String(minutes).padStart(2,'0') + ':' +
+           String(seconds).padStart(2,'0') + '.' + String(cs).padStart(2,'0');
+  }
+
+  function getElapsed(){
+    return running ? elapsedTime + (Date.now() - startTime) : elapsedTime;
+  }
+
+  function render(){
+    displayEl.textContent = formatTime(getElapsed());
+    const currentSplit = getElapsed() - lastLapTotal;
+    splitEl.textContent = 'Split  ' + formatTime(currentSplit);
+  }
+
+  function tick(){
+    if (running) render();
+  }
+
+  function start(){
+    if (running) return;
+    running = true;
+    startTime = Date.now() - elapsedTime;
+    ticker = setInterval(tick, TICK_MS);
+    updateButtons();
+  }
+
+  function stop(){
+    if (!running) return;
+    running = false;
+    elapsedTime = Date.now() - startTime;
+    clearInterval(ticker);
+    ticker = null;
+    render();
+    updateButtons();
+  }
+
+  function reset(){
+    stop();
+    elapsedTime = 0;
+    lastLapTotal = 0;
+    laps = [];
+    bestSplit = Infinity;
+    renderLaps();
+    updateButtons();
+    render();
+  }
+
+  function beep(){
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.16);
+    } catch (e) {}
+  }
+
+  function lap(){
+    const total = getElapsed();
+    const split = total - lastLapTotal;
+    lastLapTotal = total;
+    if (split > 0 && split < bestSplit) bestSplit = split;
+    laps.push({ number: laps.length + 1, split: split, total: total });
+    beep();
+    renderLaps();
+    render();
+  }
+
+  function renderLaps(){
+    lapsList.innerHTML = '';
+    if (laps.length === 0){
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = 'No laps recorded yet';
+      lapsList.appendChild(li);
+    } else {
+      for (let i = laps.length - 1; i >= 0; i--){
+        const lap = laps[i];
+        const li = document.createElement('li');
+        const isBest = (lap.split === bestSplit && lap.split > 0);
+        if (isBest) li.className = 'best';
+        const num = document.createElement('span');
+        num.className = 'lap-num';
+        num.textContent = 'Lap ' + lap.number;
+        const split = document.createElement('span');
+        split.className = 'lap-split';
+        split.textContent = formatTime(lap.split) + (isBest ? '  ★' : '');
+        const total = document.createElement('span');
+        total.className = 'lap-total';
+        total.textContent = formatTime(lap.total);
+        li.appendChild(num);
+        li.appendChild(split);
+        li.appendChild(total);
+        lapsList.appendChild(li);
+      }
+    }
+    lapCount.textContent = laps.length + ' lap' + (laps.length === 1 ? '' : 's');
+  }
+
+  function updateButtons(){
+    btnStart.disabled = running;
+    btnStop.disabled = !running;
+  }
+
+  function toggleWatch(){
+    root.classList.toggle('watch-mode');
+    btnWatch.textContent = root.classList.contains('watch-mode') ? 'Exit watch' : 'Watch mode';
+  }
+
+  btnStart.addEventListener('click', start);
+  btnStop.addEventListener('click', stop);
+  btnReset.addEventListener('click', reset);
+  btnLap.addEventListener('click', lap);
+  btnWatch.addEventListener('click', toggleWatch);
+
+  render();
+  renderLaps();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,4 @@
 # Gradle / Android build outputs
-**/
 .gradle/
 build/
 app/build/
