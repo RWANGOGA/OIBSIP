@@ -57,6 +57,138 @@ OIBSIP/ (this repo root)
 - `Android-Task3-Calculator/web/` — web calculator (`:8080`)
 - `Android-Task5-Stopwatch/web/` — web stopwatch (`:8081`)
 
+## Architecture & flows
+
+> Diagrams below are [Mermaid](https://mermaid.js.org/) diagrams — render them on GitHub
+> (or any Mermaid viewer). Each project has the same pattern: a **pure engine/logic layer**
+> separated from the **UI**, with the web version sharing the same concept.
+
+### Repository / system overview
+```mermaid
+graph TD
+  subgraph REPO["OIBSIP repository"]
+    T1["Task 1 · Unit Converter"]
+    T2["Task 2 · To-Do App with Login"]
+    T3["Task 3 · Calculator"]
+    T5["Task 5 · Stopwatch"]
+  end
+
+  subgraph AND["Android app (Java + XML, Gradle)"]
+    direction TB
+    UI1["Presentation (Activities/UI)"]
+    ENG1["Domain engine (ConverterEngine)"]
+    T1 --> UI1 --> ENG1
+  end
+  subgraph AND2["Android app (To-Do)"]
+    direction TB
+    AUTH["Login/Signup + SessionManager"]
+    REPO2["Repositories (Task/User)"]
+    DB2[("SQLite (AppDatabase v2)")]
+    UI2["Activities (List/Calendar/History/Profile/Map)"]
+    AUTH --> UI2
+    UI2 --> REPO2 --> DB2
+  end
+  subgraph AND3["Android app (Calculator)"]
+    direction TB
+    UI3["MainActivity (button grid)"]
+    ENG3["CalculatorEngine (parser/evaluator)"]
+    UI3 --> ENG3
+  end
+  subgraph AND5["Android app (Stopwatch)"]
+    direction TB
+    UI5["MainActivity (controls + Handler tick)"]
+    ENG5["StopwatchEngine (timing/laps)"]
+    UI5 --> ENG5
+  end
+
+  subgraph WEB["Web (HTML/CSS/JS)"]
+    direction TB
+    W1["index.html (SPA)"]
+    W2["server.py + todo.db (only for To-Do)"]
+    W1 --> W2
+  end
+
+  T1 -.-> W1
+  T3 -.-> W1
+  T5 -.-> W1
+  T2 -.-> W1
+```
+
+### Shared pattern: engine separated from UI
+```mermaid
+graph LR
+  U["User input / UI events"] --> C["Controller (Activity / JS handler)"]
+  C --> E["Engine (pure logic, no Android deps)"]
+  E --> R["Result / state"]
+  R --> C
+  C --> D["Render (UI / DOM)"]
+  style E fill:#e8f0ff,stroke:#6200EE
+```
+
+### Task 1 · Unit Converter — conversion flow
+```mermaid
+graph TD
+  A["Choose category"] --> B["Build From/To unit lists"]
+  B --> C["Enter value"]
+  C --> D{"Convert"}
+  D --> E{"Temperature?"}
+  E -->|yes| F["Convert via Celsius (offset)"]
+  E -->|no| G["result = value * fromFactor / toFactor"]
+  F --> H["Format + '1 from = X to'"]
+  G --> H
+  H --> I["Render result + unit"]
+```
+
+### Task 2 · To-Do — auth & task flow
+```mermaid
+graph TD
+  S(["Start"]) --> L{Logged in?}
+  L -->|no| LOGIN["Login / Signup"]
+  LOGIN --> V{Credentials valid?}
+  V -->|no| LOGIN
+  V -->|yes| SES["Create session (PBKDF2 verify)"]
+  SES --> LIST["Task list (own tasks)"]
+  LIST --> ACT{Add/Edit/Complete/Delete}
+  ACT --> DB[(SQLite / API)]
+  DB --> LIST
+  LIST --> CAL["Calendar / History / Profile / Map"]
+  LIST --> TRK["Track / Reminders"]
+  TRK --> DB
+  LOGIN -->|logout| END(["End / login"])
+```
+
+### Task 3 · Calculator — evaluation flow
+```mermaid
+graph TD
+  P["Button presses (digits/ops/actions/SCI)"] --> E["Build expression string"]
+  E --> Q{"= pressed?"}
+  Q -->|no| R["Render expression"]
+  Q -->|yes| T["Tokenize"]
+  T --> PARSE{"Parse & evaluate (precedence, functions)"}
+  PARSE --> Z{"Divide by zero?"}
+  Z -->|yes| ERR["Show 'Error'"]
+  Z -->|no| RES["Result"]
+  RES --> R2["Render result"]
+  ERR --> R2
+  PARSE -->|backspace/clear| E
+```
+
+### Task 5 · Stopwatch — timing flow
+```mermaid
+graph TD
+  S["Start"] --> B["Record start time"]
+  B --> TICK["Tick (Handler / interval)"]
+  TICK --> EL["elapsed = now - start (adjust pauses)"]
+  EL --> D["Render display"]
+  D --> L{"Lap?"}
+  L -->|yes| SPLIT["Record split; update total/best"]
+  SPLIT --> D
+  L -->|Stop| PAUSE["Pause (keep elapsed)"]
+  L -->|Reset| ZERO["Clear elapsed + laps"]
+  PAUSE --> TICK
+  ZERO --> D
+```
+
 ## Build / run
 
 ### Android (each `android/` folder)
