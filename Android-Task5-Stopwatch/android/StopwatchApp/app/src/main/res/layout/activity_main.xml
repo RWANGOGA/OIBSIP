@@ -16,7 +16,7 @@
         android:padding="24dp"
         android:text="@string/time_format"
         android:textColor="@color/colorTextDisplay"
-        android:textSize="56sp"
+        android:textSize="44sp"
         android:textStyle="bold"
         android:fontFamily="monospace" />
 

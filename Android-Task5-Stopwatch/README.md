@@ -112,11 +112,10 @@ behavior and reset).
 In `screenshots/`:
 - `01-stopwatch.png` — web stopwatch (idle)
 - `02-running-lap.png` — web stopwatch running with a lap
-- `02-android-stopwatch.png` — Android placeholder
-- `03-android-stopwatch-laps.png` — Android placeholder (laps)
+- `02-android-stopwatch.png` — Android emulator (idle, 00:00:00.00)
+- `03-android-stopwatch-laps.png` — Android emulator (running with 3 laps)
 
 ---
 
 ## 8. Notes
-- The host emulator could not boot, so the APK was **build-verified** (tests passing) but
-  not installed on a device.
+- The APK was installed and exercised on a Pixel 2 (API 34) emulator; unit tests pass.

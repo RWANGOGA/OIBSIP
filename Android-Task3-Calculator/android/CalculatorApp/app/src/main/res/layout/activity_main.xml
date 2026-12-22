@@ -186,8 +186,9 @@
         android:id="@+id/grid_sci"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_weight="1.5"
         android:columnCount="6"
+        android:rowCount="6"
         android:padding="12dp"
         android:visibility="gone">
 
@@ -230,7 +231,7 @@
         <Button android:id="@+id/btn_sci_0" style="@style/Widget.Calculator.Button.Digit" android:layout_columnWeight="1" android:layout_gravity="fill" android:text="@string/zero" />
         <Button android:id="@+id/btn_sci_equals" style="@style/Widget.Calculator.Button.Operator" android:layout_columnWeight="1" android:layout_gravity="fill" android:text="@string/equals" />
         <Button android:id="@+id/btn_sci_3" style="@style/Widget.Calculator.Button.Digit" android:layout_columnWeight="1" android:layout_gravity="fill" android:text="@string/three" />
-        <Button android:id="@+id/btn_sci_spacer4" android:layout_columnWeight="1" android:layout_gravity="fill" android:enabled="false" android:background="@android:color/transparent" />
-        <Button android:id="@+id/btn_sci_spacer5" android:layout_columnWeight="1" android:layout_gravity="fill" android:enabled="false" android:background="@android:color/transparent" />
+        <Button android:id="@+id/btn_sci_spacer4" style="@style/Widget.Calculator.Button" android:layout_columnWeight="1" android:layout_gravity="fill" android:enabled="false" android:background="@android:color/transparent" />
+        <Button android:id="@+id/btn_sci_spacer5" style="@style/Widget.Calculator.Button" android:layout_columnWeight="1" android:layout_gravity="fill" android:enabled="false" android:background="@android:color/transparent" />
     </GridLayout>
 </LinearLayout>

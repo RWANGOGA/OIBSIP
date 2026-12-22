@@ -160,8 +160,8 @@ python3 server.py       # serves the app + /api/* JSON API (data in todo.db)
 (PBKDF2 hashing produces a salted hash, verification succeeds, and different salts give
 different hashes that still verify).
 
-> Note: the app's other logic is exercised via manual/build verification; the emulator
-> could not boot here, so the APK was **build-verified** (tests passing) but not installed.
+> Note: the app's other logic is exercised via manual/build verification; the APK was
+> installed and exercised on a Pixel 2 (API 34) emulator.
 
 ---
 
@@ -172,13 +172,13 @@ In `screenshots/`:
 - `03-add-task-form.png` — web add-task form
 - `04-history.png` — web history
 - `05-profile.png` — web profile
-- `03-android-todo.png` — Android placeholder
-- `04-android-todo-profile.png` — Android placeholder (profile)
+- `03-android-todo.png` — Android emulator (signed-in task list with one completed task)
+- `04-android-todo-profile.png` — Android emulator (profile screen)
 
 ---
 
 ## 8. Notes
-- The host emulator could not boot, so the APK was **build-verified** but not installed.
+- The APK was installed and exercised on a Pixel 2 (API 34) emulator; unit tests pass.
 - Reminders fire **while the app/page is open**; true background/push notifications need
   a service worker + Web Push (web) and AlarmManager/Notification channels (Android) when added.
 - The web app needs `server.py` running to use the database/API.

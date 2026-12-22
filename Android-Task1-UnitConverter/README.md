@@ -96,7 +96,7 @@ Android-Task1-UnitConverter/
 │   └── app/src/test/.../ConverterEngineTest.java
 ├── web/index.html                       # web converter
 ├── README.md
-└── screenshots/                         # web captures + Android placeholders
+└── screenshots/                         # web captures + Android emulator captures
 ```
 
 ---
@@ -133,12 +133,11 @@ In `screenshots/`:
 - `01-converter.png` — web converter (length)
 - `02-converter-temperature.png` — web converter (temperature, 100 °C)
 - `03-units-table.png` — web units-reference table
-- `02-android-unit-converter.png` — Android placeholder
-- `03-android-unit-converter-table.png` — Android placeholder (units table)
+- `02-android-unit-converter.png` — Android emulator (length, 250 cm → 2.5 m)
+- `03-android-unit-converter-table.png` — Android emulator (temperature, 100 °C → 212 °F)
 
 ---
 
 ## 8. Notes
-- The host emulator could not boot, so the APK was **build-verified** (tests passing) but
-  not installed on a device.
+- The APK was installed and exercised on a Pixel 2 (API 34) emulator; unit tests pass.
 - Money uses a fixed reference table (not live); tiles/data notes are in the UI.

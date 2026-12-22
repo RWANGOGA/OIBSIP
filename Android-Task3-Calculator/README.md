@@ -119,11 +119,10 @@ backspace, clear, empty → 0, chained operations).
 In `screenshots/`:
 - `01-calculator.png` — web calculator (basic)
 - `02-scientific-sqrt.png` — web calculator in SCI mode (√16 = 4)
-- `02-android-calculator.png` — Android placeholder
-- `03-android-calculator-sci.png` — Android placeholder (scientific grid)
+- `02-android-calculator.png` — Android emulator (basic, 12 × 8 = 96)
+- `03-android-calculator-sci.png` — Android emulator (scientific grid, √16 = 4)
 
 ---
 
 ## 8. Notes
-- The host emulator could not boot, so the APK was **build-verified** (tests passing) but
-  not installed on a device.
+- The APK was installed and exercised on a Pixel 2 (API 34) emulator; unit tests pass.

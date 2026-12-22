@@ -23,7 +23,7 @@ public class MainActivity extends AppCompatActivity {
     private Spinner catSpinner, fromSpinner, toSpinner;
     private EditText input;
     private TextView result;
-    private Unit.Category currentCategory;
+    private Unit.Category currentCategory = Unit.Category.LENGTH;
     private Unit fromUnit, toUnit;
 
     private static final String[] CATEGORY_NAMES = {
@@ -100,7 +100,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateUnits() {
+        if (currentCategory == null) currentCategory = Unit.Category.LENGTH;
         List<Unit> units = unitsList();
+        if (units.isEmpty()) return;
         String[] names = new String[units.size()];
         for (int i = 0; i < units.size(); i++) {
             Unit u = units.get(i);

@@ -216,8 +216,9 @@ cd Android-Task2-ToDoApp/web && python3 server.py                 # :8082 (data 
 - APKs are local build artifacts; run via Android Studio / `adb install`.
 - The web ToDo app needs its backend running (`python3 server.py` in its `web/`) to use
   the SQLite database/API.
-- The host emulator used here could not boot, so APKs were build-verified (unit tests
-  passing) but not installed on a device.
+- APKs were installed and exercised on a Pixel 2 (API 34) emulator; unit tests pass. The
+  Android screenshots in each project's `screenshots/` come from that emulator and can be
+  regenerated with `python3 tools/capture_android_screenshots.py`.
 
 ## Author
 RWANGOGA
