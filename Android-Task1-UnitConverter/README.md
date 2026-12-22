@@ -133,8 +133,8 @@ In `screenshots/`:
 - `01-converter.png` — web converter (length)
 - `02-converter-temperature.png` — web converter (temperature, 100 °C)
 - `03-units-table.png` — web units-reference table
-- `02-android-unit-converter.png` — Android emulator (length, 250 cm → 2.5 m)
-- `03-android-unit-converter-table.png` — Android emulator (temperature, 100 °C → 212 °F)
+- `02-android-unit-converter.png` — Android emulator (length, 1 mm → 0.1 cm)
+- `03-android-unit-converter-table.png` — Android emulator (units table, temperature)
 
 ---
 

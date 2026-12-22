@@ -172,8 +172,8 @@ In `screenshots/`:
 - `03-add-task-form.png` — web add-task form
 - `04-history.png` — web history
 - `05-profile.png` — web profile
-- `03-android-todo.png` — Android emulator (signed-in task list with one completed task)
-- `04-android-todo-profile.png` — Android emulator (profile screen)
+- `03-android-todo.png` — Android emulator (signed-in task list with two pending tasks)
+- `04-android-todo-profile.png` — Android emulator (profile screen, 2 total / 1 completed / 1 pending)
 
 ---
 

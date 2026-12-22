@@ -3,88 +3,658 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/colorBackground"
-    android:orientation="vertical"
-    android:padding="20dp">
+    android:orientation="horizontal">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Unit Converter"
-        android:textSize="26sp"
-        android:textStyle="bold"
-        android:textColor="@color/colorTextPrimary" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Convert between units"
-        android:textSize="14sp"
-        android:textColor="@color/colorTextSecondary"
-        android:layout_marginBottom="16dp" />
-
-    <Spinner
-        android:id="@+id/catSpinner"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
-
+    <!-- Web-style dark sidebar -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginTop="16dp">
+        android:layout_width="104dp"
+        android:layout_height="match_parent"
+        android:background="@color/colorSidebar"
+        android:orientation="vertical"
+        android:paddingStart="8dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="10dp">
 
-        <EditText
-            android:id="@+id/input"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:hint="Value"
-            android:inputType="numberDecimal"
-            android:padding="14dp"
-            android:textColor="@color/colorTextPrimary"
-            android:textColorHint="@color/colorTextSecondary"
-            android:background="@drawable/edittext_bg" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/swapButton"
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_launcher" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:includeFontPadding="false"
+                android:lineSpacingExtra="-1dp"
+                android:maxLines="2"
+                android:text="@string/app_name"
+                android:textColor="@android:color/white"
+                android:textSize="8.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:text="⇄"
-            android:textSize="20sp"
-            android:backgroundTint="@color/colorPrimary"
-            android:textColor="@color/colorSurface" />
-    </LinearLayout>
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="3dp"
+            android:letterSpacing="0.08"
+            android:text="CONVERT"
+            android:textColor="@color/colorSidebarSub"
+            android:textSize="6.5sp"
+            android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/result"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:gravity="end"
-        android:textSize="34sp"
-        android:textStyle="bold"
-        android:textColor="@color/colorTextPrimary" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="16dp">
-
-        <Spinner
-            android:id="@+id/fromSpinner"
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/nav_length"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/bg_sidebar_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:drawableStart="@drawable/ic_nav_length"
+            android:drawablePadding="5dp"
+            android:drawableTint="@color/colorSidebarText"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:paddingStart="5dp"
+            android:paddingTop="5.5dp"
+            android:paddingEnd="3dp"
+            android:paddingBottom="5.5dp"
+            android:text="Length"
+            android:textColor="@color/colorSidebarText"
+            android:textSize="8.5sp" />
+
+        <TextView
+            android:id="@+id/nav_mass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/bg_sidebar_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:drawableStart="@drawable/ic_nav_mass"
+            android:drawablePadding="5dp"
+            android:drawableTint="@color/colorSidebarText"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:paddingStart="5dp"
+            android:paddingTop="5.5dp"
+            android:paddingEnd="3dp"
+            android:paddingBottom="5.5dp"
+            android:text="Mass / Weight"
+            android:textColor="@color/colorSidebarText"
+            android:textSize="8.5sp" />
+
+        <TextView
+            android:id="@+id/nav_volume"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/bg_sidebar_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:drawableStart="@drawable/ic_nav_volume"
+            android:drawablePadding="5dp"
+            android:drawableTint="@color/colorSidebarText"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:paddingStart="5dp"
+            android:paddingTop="5.5dp"
+            android:paddingEnd="3dp"
+            android:paddingBottom="5.5dp"
+            android:text="Volume"
+            android:textColor="@color/colorSidebarText"
+            android:textSize="8.5sp" />
+
+        <TextView
+            android:id="@+id/nav_area"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/bg_sidebar_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:drawableStart="@drawable/ic_nav_area"
+            android:drawablePadding="5dp"
+            android:drawableTint="@color/colorSidebarText"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:paddingStart="5dp"
+            android:paddingTop="5.5dp"
+            android:paddingEnd="3dp"
+            android:paddingBottom="5.5dp"
+            android:text="Area"
+            android:textColor="@color/colorSidebarText"
+            android:textSize="8.5sp" />
+
+        <TextView
+            android:id="@+id/nav_temperature"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/bg_sidebar_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:drawableStart="@drawable/ic_nav_temperature"
+            android:drawablePadding="5dp"
+            android:drawableTint="@color/colorSidebarText"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:paddingStart="5dp"
+            android:paddingTop="5.5dp"
+            android:paddingEnd="3dp"
+            android:paddingBottom="5.5dp"
+            android:text="Temperature"
+            android:textColor="@color/colorSidebarText"
+            android:textSize="8.5sp" />
+
+        <TextView
+            android:id="@+id/nav_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/bg_sidebar_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:drawableStart="@drawable/ic_nav_time"
+            android:drawablePadding="5dp"
+            android:drawableTint="@color/colorSidebarText"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:paddingStart="5dp"
+            android:paddingTop="5.5dp"
+            android:paddingEnd="3dp"
+            android:paddingBottom="5.5dp"
+            android:text="Time"
+            android:textColor="@color/colorSidebarText"
+            android:textSize="8.5sp" />
+
+        <TextView
+            android:id="@+id/nav_speed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/bg_sidebar_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:drawableStart="@drawable/ic_nav_speed"
+            android:drawablePadding="5dp"
+            android:drawableTint="@color/colorSidebarText"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:paddingStart="5dp"
+            android:paddingTop="5.5dp"
+            android:paddingEnd="3dp"
+            android:paddingBottom="5.5dp"
+            android:text="Speed"
+            android:textColor="@color/colorSidebarText"
+            android:textSize="8.5sp" />
+
+        <TextView
+            android:id="@+id/nav_data"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/bg_sidebar_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:drawableStart="@drawable/ic_nav_data"
+            android:drawablePadding="5dp"
+            android:drawableTint="@color/colorSidebarText"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:paddingStart="5dp"
+            android:paddingTop="5.5dp"
+            android:paddingEnd="3dp"
+            android:paddingBottom="5.5dp"
+            android:text="Data"
+            android:textColor="@color/colorSidebarText"
+            android:textSize="8.5sp" />
+
+        <TextView
+            android:id="@+id/nav_money"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/bg_sidebar_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:drawableStart="@drawable/ic_nav_money"
+            android:drawablePadding="5dp"
+            android:drawableTint="@color/colorSidebarText"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:paddingStart="5dp"
+            android:paddingTop="5.5dp"
+            android:paddingEnd="3dp"
+            android:paddingBottom="5.5dp"
+            android:text="Money"
+            android:textColor="@color/colorSidebarText"
+            android:textSize="8.5sp" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <Spinner
-            android:id="@+id/toSpinner"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="12dp" />
+            android:background="@drawable/bg_sidebar_foot"
+            android:orientation="vertical"
+            android:padding="6dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="@string/sidebar_tip_title"
+                android:textColor="@android:color/white"
+                android:textSize="7.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:lineSpacingExtra="1.5dp"
+                android:text="@string/sidebar_tip"
+                android:textColor="@color/colorSidebarSub"
+                android:textSize="6.5sp" />
+        </LinearLayout>
     </LinearLayout>
 
+    <!-- Main area -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_topbar"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingTop="7dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="7dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="@string/app_name"
+                android:textColor="@color/colorTextPrimary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <Spinner
+                android:id="@+id/precisionSpinner"
+                android:layout_width="wrap_content"
+                android:layout_height="26dp"
+                android:background="@null"
+                android:popupBackground="@color/colorSurface"
+                android:spinnerMode="dropdown" />
+
+            <Space
+                android:layout_width="4dp"
+                android:layout_height="1dp" />
+
+            <Spinner
+                android:id="@+id/viewModeSpinner"
+                android:layout_width="wrap_content"
+                android:layout_height="26dp"
+                android:background="@null"
+                android:popupBackground="@color/colorSurface"
+                android:spinnerMode="dropdown" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:overScrollMode="never">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="12dp">
+
+                <TextView
+                    android:id="@+id/tvCategoryTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="Length"
+                    android:textColor="@color/colorTextPrimary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCategorySub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="9dp"
+                    android:text="Convert length units."
+                    android:textColor="@color/colorTextSecondary"
+                    android:textSize="9sp" />
+
+                <!-- Converter card -->
+                <LinearLayout
+                    android:id="@+id/cardConverter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="11dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:text="From"
+                                android:textColor="@color/colorTextSecondary"
+                                android:textSize="8sp"
+                                android:textStyle="bold" />
+
+                            <Spinner
+                                android:id="@+id/fromSpinner"
+                                android:layout_width="match_parent"
+                                android:layout_height="26dp"
+                                android:layout_marginTop="3dp"
+                                android:background="@null"
+                                android:popupBackground="@color/colorSurface"
+                                android:spinnerMode="dropdown" />
+                        </LinearLayout>
+
+                        <Space
+                            android:layout_width="6dp"
+                            android:layout_height="1dp" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:text="To"
+                                android:textColor="@color/colorTextSecondary"
+                                android:textSize="8sp"
+                                android:textStyle="bold" />
+
+                            <Spinner
+                                android:id="@+id/toSpinner"
+                                android:layout_width="match_parent"
+                                android:layout_height="26dp"
+                                android:layout_marginTop="3dp"
+                                android:background="@null"
+                                android:popupBackground="@color/colorSurface"
+                                android:spinnerMode="dropdown" />
+                        </LinearLayout>
+
+                        <Space
+                            android:layout_width="6dp"
+                            android:layout_height="1dp" />
+
+                        <TextView
+                            android:id="@+id/swapButton"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:background="@drawable/bg_swap_circle"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:text="⇄"
+                            android:textColor="@android:color/white"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.2"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:text="Value"
+                                android:textColor="@color/colorTextSecondary"
+                                android:textSize="8sp"
+                                android:textStyle="bold" />
+
+                            <EditText
+                                android:id="@+id/input"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:background="@drawable/bg_field"
+                                android:importantForAutofill="no"
+                                android:includeFontPadding="false"
+                                android:inputType="numberDecimal"
+                                android:paddingStart="6dp"
+                                android:paddingTop="5.5dp"
+                                android:paddingEnd="6dp"
+                                android:paddingBottom="5.5dp"
+                                android:selectAllOnFocus="true"
+                                android:singleLine="true"
+                                android:text="1"
+                                android:textColor="@color/colorTextPrimary"
+                                android:textSize="10.5sp" />
+                        </LinearLayout>
+
+                        <Space
+                            android:layout_width="8dp"
+                            android:layout_height="1dp" />
+
+                        <TextView
+                            android:id="@+id/unitInfo"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="0.8"
+                            android:layout_marginBottom="5dp"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:text="Meter · 9 units"
+                            android:textColor="@color/colorTextSecondary"
+                            android:textSize="8sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_result"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:id="@+id/result"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="end"
+                            android:includeFontPadding="false"
+                            android:textColor="@color/colorTextPrimary"
+                            android:textSize="24sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvRef"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:gravity="end"
+                            android:text="1 mm = 0.1 cm"
+                            android:textColor="@color/colorTextSecondary"
+                            android:textSize="8sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="end"
+                            android:orientation="horizontal">
+
+                            <androidx.appcompat.widget.AppCompatButton
+                                android:id="@+id/btnCopy"
+                                android:layout_width="wrap_content"
+                                android:layout_height="28dp"
+                                android:background="@drawable/bg_button_outline"
+                                android:minWidth="0dp"
+                                android:minHeight="0dp"
+                                android:paddingStart="10dp"
+                                android:paddingEnd="10dp"
+                                android:stateListAnimator="@null"
+                                android:text="Copy result"
+                                android:textAllCaps="false"
+                                android:textColor="@color/colorTextPrimary"
+                                android:textSize="8sp"
+                                android:textStyle="bold" />
+
+                            <Space
+                                android:layout_width="6dp"
+                                android:layout_height="1dp" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                                android:id="@+id/btnSwapResult"
+                                android:layout_width="wrap_content"
+                                android:layout_height="28dp"
+                                android:background="@drawable/bg_button_primary"
+                                android:minWidth="0dp"
+                                android:minHeight="0dp"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="12dp"
+                                android:stateListAnimator="@null"
+                                android:text="Swap"
+                                android:textAllCaps="false"
+                                android:textColor="@android:color/white"
+                                android:textSize="8sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Units reference table card -->
+                <LinearLayout
+                    android:id="@+id/cardTable"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:paddingStart="11dp"
+                    android:paddingTop="9dp"
+                    android:paddingEnd="11dp"
+                    android:paddingBottom="4dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingBottom="4dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="4"
+                            android:text="UNIT"
+                            android:textColor="@color/colorTextSecondary"
+                            android:textSize="7sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="2"
+                            android:text="SYMBOL"
+                            android:textColor="@color/colorTextSecondary"
+                            android:textSize="7sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="3"
+                            android:gravity="end"
+                            android:text="= 1 BASE"
+                            android:textColor="@color/colorTextSecondary"
+                            android:textSize="7sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/colorDividerSoft" />
+
+                    <LinearLayout
+                        android:id="@+id/tableRows"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="1.5dp"
+                    android:text="@string/note_text"
+                    android:textColor="@color/colorTextSecondary"
+                    android:textSize="7.5sp" />
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
 </LinearLayout>

@@ -111,7 +111,11 @@ public class StopwatchEngineTest {
         assertEquals(totals.get(0), splits.get(0));
         long firstTotal = parseTime(totals.get(0));
         long secondTotal = parseTime(totals.get(1));
-        assertEquals(StopwatchEngine.formatTime(secondTotal - firstTotal), splits.get(1));
+        // Totals and splits are formatted independently, so allow the 10 ms
+        // centisecond rounding difference between the two strings.
+        long recordedSplit = parseTime(splits.get(1));
+        assertTrue("split " + recordedSplit + " vs " + (secondTotal - firstTotal),
+                Math.abs(recordedSplit - (secondTotal - firstTotal)) <= 20);
 
         long fastest = Math.min(parseTime(splits.get(0)), parseTime(splits.get(1)));
         assertEquals(StopwatchEngine.formatTime(fastest), e.getBestLapSplit());

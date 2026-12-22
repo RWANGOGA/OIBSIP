@@ -4,7 +4,9 @@
     <string name="stop">Stop</string>
     <string name="reset">Reset</string>
     <string name="lap">Lap</string>
-    <string name="time_format">00:00:00</string>
+    <string name="time_format">00:00:00.00</string>
     <string name="no_laps">No laps recorded yet</string>
     <string name="lap_label">Lap %1$d</string>
+    <string name="watch_mode">Watch mode</string>
+    <string name="exit_watch_mode">Exit watch</string>
 </resources>

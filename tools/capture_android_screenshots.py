@@ -398,10 +398,16 @@ class Device:
         self.shell("am", "force-stop", pkg, timeout=25)
         time.sleep(1.0)
         last_err = None
-        for attempt in range(2):
+        for attempt in range(3):
             out = self.shell("am", "start", "-W", "-n", f"{pkg}/{activity}", timeout=180)
             if "Error:" in out or "Exception" in out:
-                raise CaptureError(f"failed to launch {pkg}/{activity}: {out.strip()[:200]}")
+                last_err = CaptureError(f"failed to launch {pkg}/{activity}: {out.strip()[:200]}")
+                if attempt < 2:
+                    # Package manager can briefly report the activity as missing
+                    # right after an install; give it a moment and try again.
+                    time.sleep(2.5)
+                    continue
+                raise last_err
             time.sleep(2.0)
             try:
                 node, nodes = self.wait_node(rid=ready_rid, pkg=pkg, timeout=timeout)
@@ -591,9 +597,20 @@ def install_apk(dev: Device, apk: Path):
             f"  cd {apk.parents[5]} && gradle :app:assembleDebug"
         )
     print(f"  installing {apk.name} ({apk.stat().st_size // 1024} KB)...", flush=True)
-    out, _ = run_cmd([dev.adb, "install", "-r", str(apk)], timeout=300)
-    if "Success" not in out:
-        raise CaptureError(f"adb install failed for {apk}: {out.strip()[:300]}")
+    last = ""
+    for attempt in range(4):
+        if attempt:
+            time.sleep(3.0)
+        try:
+            out, _ = run_cmd([dev.adb, "install", "-r", str(apk)], timeout=300)
+        except CaptureError as exc:
+            last = str(exc)
+            continue
+        if "Success" in out:
+            time.sleep(1.5)
+            return
+        last = out.strip()
+    raise CaptureError(f"adb install failed for {apk}: {last[:300]}")
 
 
 # --------------------------------------------------------------------------- #
@@ -604,23 +621,25 @@ def capture_unit_converter(dev: Device):
     pkg = task["pkg"]
     shots = task["shots"]
 
-    # 1) Length: 250 cm -> 2.5 m
-    print("  capturing length conversion", flush=True)
-    dev.launch(pkg, task["activity"], "catSpinner")
-    dev.select_spinner("fromSpinner", "Centimeter (cm)")
-    dev.select_spinner("toSpinner", "Meter (m)")
-    dev.type_into("input", "250")
+    # 1) Length: 1 mm -> 0.1 cm (matches the web converter screenshot)
+    print("  capturing length conversion (1 mm -> 0.1 cm)", flush=True)
+    dev.launch(pkg, task["activity"], "fromSpinner")
+    dev.select_spinner("fromSpinner", "Millimeter (mm)")
+    dev.select_spinner("toSpinner", "Centimeter (cm)")
     dev.hide_keyboard()
-    dev.wait_node(rid="result", text="2.5 m", timeout=45)
+    dev.wait_node(rid="result", text="0.1 cm", timeout=45)
+    time.sleep(0.6)
     dev.capture(shots / "02-android-unit-converter.png")
 
-    # 2) Temperature: 100 C -> 212 F
-    print("  capturing temperature conversion", flush=True)
-    dev.launch(pkg, task["activity"], "catSpinner")
-    dev.select_spinner("catSpinner", "Temperature")
-    dev.type_into("input", "100")
-    dev.hide_keyboard()
-    dev.wait_node(rid="result", text="212 °F", timeout=45)
+    # 2) Units table view in the Temperature category
+    print("  capturing units table (Temperature)", flush=True)
+    dev.tap_rid("nav_temperature")
+    dev.wait_node(rid="tvCategoryTitle", text="Temperature", timeout=30)
+    dev.select_spinner("viewModeSpinner", "Units table")
+    dev.wait_node(rid="tvCategoryTitle", text="Units table \u2014 Temperature", timeout=30)
+    dev.wait_node(text="Celsius", pkg=pkg, timeout=30)
+    time.sleep(0.6)
+    dev.ensure_display_fresh()
     dev.capture(shots / "03-android-unit-converter-table.png")
 
 
@@ -647,10 +666,11 @@ def capture_todo(dev: Device):
         timeout=60,
     )
 
+    # Newest first sorts by id DESC, so add "Buy milk" first to get
+    # "Finish SIP report" on top like the web task list screenshot.
     tasks = [
-        ("Buy groceries", "Milk, eggs, bread, coffee"),
-        ("Finish OIBSIP report", "Add screenshots and README"),
-        ("Call mom", ""),
+        ("Buy milk", "Milk for the week"),
+        ("Finish SIP report", "Submit by deadline"),
     ]
     for title, notes in tasks:
         print(f"  adding task: {title}", flush=True)
@@ -662,35 +682,37 @@ def capture_todo(dev: Device):
         dev.hide_keyboard()
         dev.tap_rid_until(
             "android:id/button1",  # dialog "SAVE" (button text is uppercase)
-            lambda ns: not find_node(ns, rid="et_task_title")
+            lambda ns, title=title: not find_node(ns, rid="et_task_title")
             and find_node(ns, rid="tv_task_title", text=title, pkg=pkg),
             timeout=45,
         )
 
-    print("  marking 'Call mom' complete", flush=True)
+    dev.wait_node(rid="tv_task_count", text="2 tasks", pkg=pkg, timeout=30)
+    time.sleep(2.6)  # let the "Task added" toast disappear
+    dev.capture(shots / "03-android-todo.png")
+
+    print("  marking 'Buy milk' complete", flush=True)
     dev.tap_text_until(
-        "Call mom",
+        "Buy milk",
         lambda ns: find_node(ns, text="Mark complete", pkg=pkg),
         timeout=60,
     )
     dev.tap_text("Mark complete")
     dev.wait_until(
-        lambda ns: not find_node(ns, text="Mark complete")
-        and find_node(ns, rid="tv_task_title", text="Call mom", pkg=pkg)
-        and find_node(ns, text="Completed", pkg=pkg),
-        timeout=45, what="completed task in list",
+        lambda ns: not find_node(ns, text="Mark complete", pkg=pkg),
+        timeout=30, what="task options dialog to close",
     )
-    time.sleep(3.0)  # let the toast disappear
-    dev.capture(shots / "03-android-todo.png")
+    time.sleep(1.0)
 
-    print("  opening profile from the navigation drawer", flush=True)
-    dev.ensure_display_fresh()
-    dev.shell("input", "swipe", "5", "900", "800", "900", "300", timeout=25)
-    time.sleep(1.5)
-    dev.tap_text("PROFILE", timeout=45)
+    print("  opening profile from the sidebar", flush=True)
+    dev.tap_rid("drawer_profile")
     dev.wait_node(rid="tv_profile_name", pkg=pkg, timeout=60)
     dev.wait_node(rid="tv_profile_name", text="Demo User", pkg=pkg, timeout=30)
-    time.sleep(1.0)
+    dev.wait_node(rid="tv_stat_total", text="2", pkg=pkg, timeout=30)
+    dev.wait_node(rid="tv_stat_done", text="1", pkg=pkg, timeout=30)
+    dev.wait_node(rid="tv_stat_open", text="1", pkg=pkg, timeout=30)
+    time.sleep(0.8)
+    dev.ensure_display_fresh()
     dev.capture(shots / "04-android-todo-profile.png")
 
 
@@ -711,7 +733,6 @@ def capture_calculator(dev: Device):
 
     print("  capturing SCI mode (sqrt(16) = 4)", flush=True)
     dev.tap_xy(*coords["btn_mode"])
-    dev.wait_node(rid="btn_mode", text="STD", pkg=pkg, timeout=30)
     _, nodes = dev.wait_node(rid="btn_sqrt", pkg=pkg, timeout=30)
     coords = coords_by_id(nodes)
     for rid in ("btn_sqrt", "btn_sci_1", "btn_sci_6", "btn_sci_rparen"):
@@ -742,6 +763,10 @@ def capture_stopwatch(dev: Device):
     time.sleep(2.4)
     dev.tap_xy(*coords["btn_lap"])
     time.sleep(0.4)
+    # Capture while the stopwatch is still running: uiautomator cannot dump the
+    # hierarchy (no idle state) during the 50 ms display updates, but screencap
+    # works, and the running look (Start disabled / Stop active) matches the web.
+    dev.capture(shots / "03-android-stopwatch-laps.png")
     dev.tap_xy(*coords["btn_stop"])
     dev.wait_until(
         lambda ns: find_node(ns, text="Lap 1", pkg=pkg)
@@ -749,8 +774,6 @@ def capture_stopwatch(dev: Device):
         and find_node(ns, text="3 laps", pkg=pkg),
         timeout=30, what="stopwatch laps",
     )
-    time.sleep(0.6)
-    dev.capture(shots / "03-android-stopwatch-laps.png")
 
 
 FLOWS = {

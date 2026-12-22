@@ -17,4 +17,6 @@
     <color name="colorDivider">#2C2C2C</color>
     <color name="colorLapTextItem">#FFFFFF</color>
     <color name="colorLapLabel">#B0B0B0</color>
+    <color name="colorWatchBg">#1E1E1E</color>
+    <color name="colorWatchBorder">#333333</color>
 </resources>

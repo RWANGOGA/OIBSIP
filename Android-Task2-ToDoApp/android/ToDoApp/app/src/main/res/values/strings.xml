@@ -10,9 +10,10 @@
     <string name="register">Register</string>
     <string name="welcome">Welcome, %1$s</string>
     <string name="welcome_placeholder">Welcome</string>
-    <string name="subtitle_tasks">Your tasks at a glance</string>
+    <string name="subtitle_tasks">Stay on top of what matters.</string>
     <string name="logout">Logout</string>
     <string name="add_task">Add Task</string>
+    <string name="add_task_button">+ Add Task</string>
     <string name="task_name_hint">Task name</string>
     <string name="task_notes_hint">Notes (optional)</string>
     <string name="save">Save</string>
@@ -57,7 +58,7 @@
     <string name="login_hint">Login to your account</string>
     <string name="signup_hint">Create your account</string>
     <string name="back">Back</string>
-    <string name="total">Total</string>
+    <string name="total">Total tasks</string>
     <string name="completed">Completed</string>
     <string name="pending">Pending</string>
     <string name="nav_tasks">My Tasks</string>

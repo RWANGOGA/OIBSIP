@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Unit Converter</string>
+    <string name="sidebar_tip">Temperature uses offset formulas. Data separates SI (kB/MB/GB) from binary (KiB/MiB/GiB). Money uses a fixed reference table (not live).</string>
+    <string name="sidebar_tip_title">Tip</string>
+    <string name="note_text">Money uses a fixed reference rate table (not live). Temperature uses offset formulas. Data separates SI (kB/MB/GB) from binary (KiB/MiB/GiB).</string>
 </resources>

@@ -7,24 +7,30 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_card"
-        android:elevation="1dp"
-        android:gravity="center_vertical"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_task_card"
+        android:gravity="top"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingTop="14dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="14dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp">
+        android:paddingStart="9dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="9dp">
 
-        <View
-            android:id="@+id/tv_task_dot"
-            android:layout_width="10dp"
-            android:layout_height="10dp"
-            android:layout_marginEnd="12dp"
-            android:background="@drawable/bg_avatar" />
+        <CheckBox
+            android:id="@+id/cb_task_done"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:layout_marginEnd="4dp"
+            android:buttonTint="@color/colorPrimary"
+            android:clickable="true"
+            android:focusable="false"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:scaleX="0.78"
+            android:scaleY="0.78" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -36,8 +42,9 @@
                 android:id="@+id/tv_task_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:textColor="@color/colorTextPrimary"
-                android:textSize="16sp"
+                android:textSize="10.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -45,21 +52,37 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:textColor="@color/colorTextSecondary"
-                android:textSize="13sp"
+                android:includeFontPadding="false"
                 android:maxLines="2"
-                android:ellipsize="end" />
+                android:ellipsize="end"
+                android:textColor="@color/colorTextSecondary"
+                android:textSize="8.5sp" />
 
             <TextView
                 android:id="@+id/tv_task_due"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="@color/colorAccent"
-                android:textSize="12sp"
+                android:layout_marginTop="3dp"
+                android:textColor="@color/colorPrimaryDark"
+                android:textSize="7.5sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/btn_task_menu"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/bg_icon_button"
+            android:clickable="true"
+            android:focusable="false"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="⋮"
+            android:textColor="@color/colorTextSecondary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tv_task_status"

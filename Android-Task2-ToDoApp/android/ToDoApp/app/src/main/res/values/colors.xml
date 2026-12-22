@@ -7,6 +7,7 @@
     <color name="colorBackground">#F2F3F7</color>
     <color name="colorSurface">#FFFFFF</color>
     <color name="colorSurfaceVariant">#E8E9EF</color>
+    <color name="colorSurface2">#F5F6FA</color>
     <color name="colorCardBg">#FFFFFF</color>
     <color name="colorNavBg">#FFFFFF</color>
     <color name="colorError">#D70015</color>
@@ -15,6 +16,7 @@
     <color name="colorTextPrimary">#1D1D1F</color>
     <color name="colorTextSecondary">#6E6E73</color>
     <color name="colorDivider">#D1D1D6</color>
+    <color name="colorDividerSoft">#E5E5EA</color>
     <color name="colorCompleted">#8E8E93</color>
     <color name="colorOnPrimary">#FFFFFF</color>
     <color name="colorOnSurface">#1D1D1F</color>

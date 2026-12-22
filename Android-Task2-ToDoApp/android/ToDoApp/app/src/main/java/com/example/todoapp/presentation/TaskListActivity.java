@@ -2,22 +2,21 @@ package com.example.todoapp.presentation;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
 
 import com.example.todoapp.R;
 import com.example.todoapp.data.database.AppDatabase;
@@ -34,14 +33,15 @@ import java.util.Locale;
 public class TaskListActivity extends AppCompatActivity {
     private ListView lvTasks;
     private Button btnAddTask, btnLogout;
-    private TextView tvEmpty;
-    private DrawerLayout drawerLayout;
-    private View drawer;
-    private ActionBarDrawerToggle toggle;
+    private TextView tvEmpty, tvTaskCount, tvWelcome, tvTopAvatar;
+    private Spinner filterSpinner, sortSpinner;
     private TaskRepository taskRepository;
     private SessionManager sessionManager;
     private TaskAdapter adapter;
     private final List<Task> taskList = new ArrayList<>();
+    private final List<Task> allTasks = new ArrayList<>();
+    private String currentFilter = "all";
+    private String currentSort = "newest";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,18 +52,11 @@ public class TaskListActivity extends AppCompatActivity {
         btnAddTask = findViewById(R.id.btn_add_task);
         btnLogout = findViewById(R.id.btn_logout);
         tvEmpty = findViewById(R.id.tv_empty);
-        drawerLayout = findViewById(R.id.drawer_layout);
-        drawer = findViewById(R.id.drawer);
-
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle(R.string.app_title);
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
-        toggle = new ActionBarDrawerToggle(this, drawerLayout, toolbar, R.string.drawer_open, R.string.drawer_close);
-        drawerLayout.setDrawerListener(toggle);
-        toggle.syncState();
+        tvTaskCount = findViewById(R.id.tv_task_count);
+        tvWelcome = findViewById(R.id.tv_welcome);
+        tvTopAvatar = findViewById(R.id.tv_top_avatar);
+        filterSpinner = findViewById(R.id.filterSpinner);
+        sortSpinner = findViewById(R.id.sortSpinner);
 
         taskRepository = new TaskRepository(AppDatabase.getInstance(this));
         sessionManager = new SessionManager(this);
@@ -78,27 +71,65 @@ public class TaskListActivity extends AppCompatActivity {
         TextView drawerUserMail = findViewById(R.id.drawer_user_mail);
         String name = sessionManager.getUserName();
         String mail = sessionManager.getUserEmail();
-        drawerUserName.setText(name != null && !name.isEmpty() ? name : getString(R.string.app_title));
+        if (name == null || name.trim().isEmpty()) name = getString(R.string.app_title);
+        drawerUserName.setText(name);
         drawerUserMail.setText(mail != null ? mail : "");
+        tvWelcome.setText(getString(R.string.welcome, name));
+        tvTopAvatar.setText(name.trim().substring(0, 1).toUpperCase(Locale.getDefault()));
 
         adapter = new TaskAdapter(this, taskList);
         lvTasks.setAdapter(adapter);
 
         btnAddTask.setOnClickListener(v -> showTaskDialog(null));
         btnLogout.setOnClickListener(v -> logout());
+        tvTopAvatar.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
+
         TextView navList = findViewById(R.id.drawer_list);
         TextView navCalendar = findViewById(R.id.drawer_calendar);
         TextView navHistory = findViewById(R.id.drawer_history);
         TextView navMap = findViewById(R.id.drawer_map);
         TextView navProfile = findViewById(R.id.drawer_profile);
         setActiveNav(navList);
-        navList.setOnClickListener(v -> closeDrawer());
-        navCalendar.setOnClickListener(v -> { setActiveNav(navCalendar); closeDrawer(); startActivity(new Intent(this, CalendarActivity.class)); });
-        navHistory.setOnClickListener(v -> { setActiveNav(navHistory); closeDrawer(); startActivity(new Intent(this, HistoryActivity.class)); });
-        navMap.setOnClickListener(v -> { setActiveNav(navMap); closeDrawer(); startActivity(new Intent(this, MapActivity.class)); });
-        navProfile.setOnClickListener(v -> { setActiveNav(navProfile); closeDrawer(); startActivity(new Intent(this, ProfileActivity.class)); });
+        navList.setOnClickListener(v -> setActiveNav(navList));
+        navCalendar.setOnClickListener(v -> startActivity(new Intent(this, CalendarActivity.class)));
+        navHistory.setOnClickListener(v -> startActivity(new Intent(this, HistoryActivity.class)));
+        navMap.setOnClickListener(v -> startActivity(new Intent(this, MapActivity.class)));
+        navProfile.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
 
+        setupListControls();
         loadTasks();
+    }
+
+    private void setupListControls() {
+        String[] filters = {"All tasks", "Active", "Completed"};
+        ArrayAdapter<String> filterAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, filters);
+        filterAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
+        filterSpinner.setAdapter(filterAdapter);
+        filterSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                currentFilter = position == 1 ? "active" : (position == 2 ? "completed" : "all");
+                applyFilterSort();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
+
+        String[] sorts = {"Newest first", "Oldest first", "Due date"};
+        ArrayAdapter<String> sortAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, sorts);
+        sortAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
+        sortSpinner.setAdapter(sortAdapter);
+        sortSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                currentSort = position == 1 ? "oldest" : (position == 2 ? "due" : "newest");
+                applyFilterSort();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
     }
 
     private void setActiveNav(TextView active) {
@@ -106,8 +137,10 @@ public class TaskListActivity extends AppCompatActivity {
         for (int id : ids) {
             TextView v = findViewById(id);
             boolean isActive = (v == active);
-            v.setBackgroundResource(isActive ? R.drawable.bg_nav_item_active : R.drawable.bg_nav_item);
-            v.setTextColor(ContextCompat.getColor(this, isActive ? R.color.colorSidebarTextActive : R.color.colorSidebarText));
+            v.setBackgroundResource(isActive ? R.drawable.bg_sidebar_active : R.drawable.bg_sidebar_item);
+            int color = ContextCompat.getColor(this, isActive ? R.color.colorOnPrimary : R.color.colorSidebarText);
+            v.setTextColor(color);
+            v.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(color));
         }
     }
 
@@ -115,10 +148,6 @@ public class TaskListActivity extends AppCompatActivity {
         sessionManager.clearSession();
         startActivity(new Intent(this, LoginActivity.class));
         finish();
-    }
-
-    private void closeDrawer() {
-        if (drawerLayout.isDrawerOpen(drawer)) drawerLayout.closeDrawer(drawer);
     }
 
     @Override
@@ -129,11 +158,38 @@ public class TaskListActivity extends AppCompatActivity {
 
     private void loadTasks() {
         Long userId = sessionManager.getUserId();
+        allTasks.clear();
+        allTasks.addAll(taskRepository.getTasksByUser(userId));
+        applyFilterSort();
+    }
+
+    private void applyFilterSort() {
         taskList.clear();
-        taskList.addAll(taskRepository.getTasksByUser(userId));
+        for (Task task : allTasks) {
+            if ("active".equals(currentFilter) && task.isCompleted()) continue;
+            if ("completed".equals(currentFilter) && !task.isCompleted()) continue;
+            taskList.add(task);
+        }
+        if ("oldest".equals(currentSort)) {
+            // Repository returns newest first (id DESC); reverse for oldest first.
+            java.util.Collections.reverse(taskList);
+        } else if ("due".equals(currentSort)) {
+            java.util.Collections.sort(taskList, (a, b) -> {
+                long da = a.getDueDate() == 0 ? Long.MAX_VALUE : a.getDueDate();
+                long db = b.getDueDate() == 0 ? Long.MAX_VALUE : b.getDueDate();
+                return Long.compare(da, db);
+            });
+        }
         adapter.notifyDataSetChanged();
         tvEmpty.setVisibility(taskList.isEmpty() ? View.VISIBLE : View.GONE);
         lvTasks.setVisibility(taskList.isEmpty() ? View.GONE : View.VISIBLE);
+        int count = taskList.size();
+        tvTaskCount.setText(count + (count == 1 ? " task" : " tasks"));
+    }
+
+    void toggleTask(Task task) {
+        taskRepository.updateTaskCompletion(task.getId(), !task.isCompleted());
+        loadTasks();
     }
 
     private void showTaskDialog(Task existing) {
@@ -145,6 +201,10 @@ public class TaskListActivity extends AppCompatActivity {
         Button btnDue = dialogView.findViewById(R.id.btn_due);
         boolean isEdit = existing != null;
         long[] due = {existing != null ? existing.getDueDate() : 0L};
+        if (isEdit) {
+            etTitle.setText(existing.getTitle());
+            etNotes.setText(existing.getNotes() != null ? existing.getNotes() : "");
+        }
         updateDueButton(btnDue, due[0]);
 
         btnDue.setOnClickListener(v -> {
@@ -201,7 +261,7 @@ public class TaskListActivity extends AppCompatActivity {
         return new SimpleDateFormat("MMM d, yyyy HH:mm", Locale.getDefault()).format(new Date(millis));
     }
 
-    private void showTaskOptions(Task task) {
+    void showTaskOptions(Task task) {
         int toggle = task.isCompleted() ? R.string.mark_incomplete : R.string.mark_complete;
         String[] options = new String[]{getString(toggle), getString(R.string.edit), getString(R.string.delete)};
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
@@ -209,8 +269,7 @@ public class TaskListActivity extends AppCompatActivity {
                 .setItems(options, (dialog, which) -> {
                     switch (which) {
                         case 0:
-                            taskRepository.updateTaskCompletion(task.getId(), !task.isCompleted());
-                            loadTasks();
+                            toggleTask(task);
                             break;
                         case 1:
                             showTaskDialog(task);
@@ -250,8 +309,8 @@ public class TaskListActivity extends AppCompatActivity {
             TextView tvTitle = convertView.findViewById(R.id.tv_task_title);
             TextView tvNotes = convertView.findViewById(R.id.tv_task_notes);
             TextView tvDue = convertView.findViewById(R.id.tv_task_due);
-            View tvDot = convertView.findViewById(R.id.tv_task_dot);
-            TextView tvStatus = convertView.findViewById(R.id.tv_task_status);
+            CheckBox cbDone = convertView.findViewById(R.id.cb_task_done);
+            View btnMenu = convertView.findViewById(R.id.btn_task_menu);
 
             tvTitle.setText(task.getTitle());
             tvNotes.setText(task.getNotes() != null ? task.getNotes() : "");
@@ -259,41 +318,35 @@ public class TaskListActivity extends AppCompatActivity {
 
             long now = System.currentTimeMillis();
             if (task.getDueDate() != 0) {
-                tvDue.setText(getDueLabel(task.getDueDate(), now));
+                tvDue.setText("Due " + formatDue(task.getDueDate()));
                 tvDue.setVisibility(View.VISIBLE);
                 boolean overdue = !task.isCompleted() && task.getDueDate() < now;
-                tvDue.setTextColor(ContextCompat.getColor(getContext(), overdue ? R.color.colorOverdue : R.color.colorAccent));
+                tvDue.setTextColor(ContextCompat.getColor(getContext(), overdue ? R.color.colorOverdue : R.color.colorPrimaryDark));
             } else {
                 tvDue.setVisibility(View.GONE);
             }
 
-            int dotColor;
-            if (task.isCompleted()) {
-                dotColor = ContextCompat.getColor(getContext(), R.color.colorCompleted);
-            } else if (task.getDueDate() != 0 && task.getDueDate() < now) {
-                dotColor = ContextCompat.getColor(getContext(), R.color.colorOverdue);
-            } else {
-                dotColor = ContextCompat.getColor(getContext(), R.color.colorAccent);
-            }
-            tvDot.setBackgroundColor(dotColor);
-
             if (task.isCompleted()) {
                 tvTitle.setPaintFlags(tvTitle.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
                 tvTitle.setTextColor(ContextCompat.getColor(getContext(), R.color.colorCompleted));
-                tvStatus.setText(R.string.completed);
-                tvStatus.setVisibility(View.VISIBLE);
             } else {
                 tvTitle.setPaintFlags(tvTitle.getPaintFlags() & (~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG));
                 tvTitle.setTextColor(ContextCompat.getColor(getContext(), R.color.colorTextPrimary));
-                tvStatus.setVisibility(View.GONE);
             }
 
-            convertView.setOnClickListener(v -> ((TaskListActivity) getContext()).showTaskOptions(task));
-            return convertView;
-        }
+            cbDone.setOnCheckedChangeListener(null);
+            cbDone.setChecked(task.isCompleted());
+            cbDone.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                TaskListActivity activity = (TaskListActivity) getContext();
+                if (task.isCompleted() != isChecked) {
+                    activity.toggleTask(task);
+                }
+            });
 
-        private static String getDueLabel(long dueMillis, long now) {
-            return "Due " + formatDue(dueMillis);
+            View.OnClickListener openOptions = v -> ((TaskListActivity) getContext()).showTaskOptions(task);
+            convertView.setOnClickListener(openOptions);
+            btnMenu.setOnClickListener(openOptions);
+            return convertView;
         }
     }
 }

@@ -24,6 +24,7 @@
     <string name="lparen">(</string>
     <string name="rparen">)</string>
     <string name="power">^</string>
+    <string name="sci_pow_label">xʸ</string>
     <string name="sin">sin</string>
     <string name="cos">cos</string>
     <string name="tan">tan</string>

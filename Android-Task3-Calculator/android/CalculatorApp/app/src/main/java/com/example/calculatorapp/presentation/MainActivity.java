@@ -3,7 +3,6 @@ package com.example.calculatorapp.presentation;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.GridLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -15,9 +14,9 @@ import com.example.calculatorapp.domain.CalculatorEngine;
 public class MainActivity extends AppCompatActivity {
     private TextView tvExpression;
     private TextView tvDisplay;
-    private Button btnMode;
-    private GridLayout gridStd;
-    private GridLayout gridSci;
+    private TextView btnMode;
+    private View gridStd;
+    private View gridSci;
     private CalculatorEngine engine;
     private boolean scientific = false;
     private boolean justCalculated = false;
@@ -115,7 +114,7 @@ public class MainActivity extends AppCompatActivity {
         scientific = !scientific;
         gridStd.setVisibility(scientific ? View.GONE : View.VISIBLE);
         gridSci.setVisibility(scientific ? View.VISIBLE : View.GONE);
-        btnMode.setText(scientific ? R.string.mode_std : R.string.mode_sci);
+        btnMode.setSelected(scientific);
     }
 
     private void setDigit(int resId, final char digit) {
